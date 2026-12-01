@@ -6,8 +6,9 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
+from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, request_id_var
-from app.routers import health
+from app.routers import auth, health
 
 logger = logging.getLogger("app.request")
 
@@ -23,6 +24,7 @@ def create_app() -> FastAPI:
         redoc_url="/redoc" if docs else None,
         openapi_url="/openapi.json" if docs else None,
     )
+    register_exception_handlers(app)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -50,7 +52,7 @@ def create_app() -> FastAPI:
         finally:
             request_id_var.reset(token)
 
-    for module in (health,):
+    for module in (health, auth):
         app.include_router(module.router, prefix="/api")
     return app
 
