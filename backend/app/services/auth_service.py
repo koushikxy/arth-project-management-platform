@@ -1,11 +1,26 @@
-from sqlalchemy import select
+import uuid
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.exceptions import Conflict, Unauthorized
-from app.core.security import DUMMY_HASH, hash_password, verify_password
-from app.models import User
+from app.core.security import (
+    DUMMY_HASH,
+    create_access_token,
+    hash_password,
+    hash_token,
+    new_refresh_token,
+    verify_password,
+)
+from app.models import RefreshToken, User
 from app.schemas.auth import LoginIn, RegisterIn
+
+
+def as_utc(value: datetime) -> datetime:
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
 def register(db: Session, data: RegisterIn) -> User:
@@ -29,3 +44,48 @@ def authenticate(db: Session, data: LoginIn) -> User:
     if not verify_password(data.password, user.password_hash):
         raise Unauthorized("Incorrect email or password")
     return user
+
+
+def issue_tokens(db: Session, user: User, family_id: str | None = None) -> tuple[str, str]:
+    raw = new_refresh_token()
+    days = get_settings().refresh_token_expire_days
+    db.add(
+        RefreshToken(
+            user_id=user.id,
+            family_id=family_id or uuid.uuid4().hex,
+            token_hash=hash_token(raw),
+            expires_at=datetime.now(UTC) + timedelta(days=days),
+        )
+    )
+    db.commit()
+    return create_access_token(user.id), raw
+
+
+def revoke_family(db: Session, family_id: str) -> None:
+    db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.family_id == family_id, RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=datetime.now(UTC))
+    )
+    db.commit()
+
+
+def rotate(db: Session, raw: str | None) -> tuple[User, str, str]:
+    token = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == hash_token(raw or "")))
+    if token is None:
+        raise Unauthorized("Session expired, please log in again")
+    if token.revoked_at is not None:
+        revoke_family(db, token.family_id)
+        raise Unauthorized("Session expired, please log in again")
+    if as_utc(token.expires_at) <= datetime.now(UTC):
+        raise Unauthorized("Session expired, please log in again")
+    token.revoked_at = datetime.now(UTC)
+    user = db.get(User, token.user_id)
+    access, new_raw = issue_tokens(db, user, token.family_id)
+    return user, access, new_raw
+
+
+def logout(db: Session, raw: str | None) -> None:
+    token = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == hash_token(raw or "")))
+    if token is not None:
+        revoke_family(db, token.family_id)
