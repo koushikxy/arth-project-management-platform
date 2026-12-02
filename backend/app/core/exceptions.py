@@ -48,6 +48,13 @@ def error_body(code: str, message: str, details: list | None = None) -> dict:
     return {"success": False, "error": {"code": code, "message": message, "details": details or []}}
 
 
+def field_error(err: dict) -> dict:
+    if err["type"] == "json_invalid":
+        return {"field": "body", "message": "Request body is not valid JSON"}
+    field = ".".join(str(p) for p in err["loc"][1:]) or str(err["loc"][0])
+    return {"field": field, "message": err["msg"].removeprefix("Value error, ")}
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def app_error(_: Request, exc: AppError):
@@ -57,13 +64,7 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_: Request, exc: RequestValidationError):
-        details = [
-            {
-                "field": ".".join(str(p) for p in err["loc"] if p != "body"),
-                "message": err["msg"].removeprefix("Value error, "),
-            }
-            for err in exc.errors()
-        ]
+        details = [field_error(err) for err in exc.errors()]
         body = error_body("VALIDATION_ERROR", "Some fields are missing or invalid", details)
         return JSONResponse(body, 422)
 
