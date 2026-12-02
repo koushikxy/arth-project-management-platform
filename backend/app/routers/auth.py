@@ -1,9 +1,10 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, Header, Response, status
+from fastapi import APIRouter, Cookie, Depends, Header, Request, Response, status
 
 from app.core.config import get_settings
 from app.core.exceptions import PermissionDenied
+from app.core.rate_limit import limiter
 from app.deps import DB, CurrentUser
 from app.models import User
 from app.schemas.auth import LoginIn, RegisterIn, TokenOut, UserOut
@@ -40,20 +41,28 @@ def token_response(response: Response, user: User, access: str, refresh: str) ->
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=Envelope[UserOut])
-def register(data: RegisterIn, db: DB):
+@limiter.limit("5/minute")
+def register(request: Request, data: RegisterIn, db: DB):
     user = auth_service.register(db, data)
     return Envelope(message="Account created", data=UserOut.model_validate(user))
 
 
 @router.post("/login", response_model=Envelope[TokenOut])
-def login(data: LoginIn, db: DB, response: Response):
+@limiter.limit("10/minute")
+def login(request: Request, data: LoginIn, db: DB, response: Response):
     user = auth_service.authenticate(db, data)
     access, refresh = auth_service.issue_tokens(db, user)
     return Envelope(message="Logged in", data=token_response(response, user, access, refresh))
 
 
 @router.post("/refresh", response_model=Envelope[TokenOut], dependencies=[Depends(require_xhr)])
-def refresh(db: DB, response: Response, refresh_token: Annotated[str | None, Cookie()] = None):
+@limiter.limit("30/minute")
+def refresh(
+    request: Request,
+    db: DB,
+    response: Response,
+    refresh_token: Annotated[str | None, Cookie()] = None,
+):
     user, access, new_refresh = auth_service.rotate(db, refresh_token)
     return Envelope(data=token_response(response, user, access, new_refresh))
 

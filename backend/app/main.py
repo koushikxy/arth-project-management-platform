@@ -4,10 +4,12 @@ import uuid
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi.errors import RateLimitExceeded
 
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, request_id_var
+from app.core.rate_limit import limiter, rate_limited
 from app.routers import auth, dashboard, health, projects, tasks
 
 logger = logging.getLogger("app.request")
@@ -25,6 +27,8 @@ def create_app() -> FastAPI:
         openapi_url="/openapi.json" if docs else None,
     )
     register_exception_handlers(app)
+    app.state.limiter = limiter
+    app.add_exception_handler(RateLimitExceeded, rate_limited)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
