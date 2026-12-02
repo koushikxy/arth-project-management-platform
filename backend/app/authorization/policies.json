@@ -1,0 +1,60 @@
+{
+  "actions": {
+    "project:view": {
+      "rule": "is_member",
+      "message": "You are not a member of this project"
+    },
+    "project:update": {
+      "rule": "is_owner",
+      "message": "Only the project owner can edit this project"
+    },
+    "project:delete": {
+      "rule": "is_owner",
+      "message": "Only the project owner can delete this project"
+    },
+    "project:manage_members": {
+      "rule": "is_owner",
+      "message": "Only the project owner can add or remove members"
+    },
+    "task:create": {
+      "rule": "is_member",
+      "message": "Only project members can create tasks"
+    },
+    "task:view": {
+      "rule": "is_member",
+      "message": "You are not a member of this project"
+    },
+    "task:update": {
+      "rule": {
+        "any": [
+          "is_creator",
+          "is_assignee"
+        ]
+      },
+      "message": "Only the task creator or assignee can edit this task"
+    },
+    "task:delete": {
+      "rule": {
+        "all": [
+          "is_owner",
+          "status_is_todo"
+        ]
+      },
+      "message": "Only the project owner can delete a task, and only while it is in Todo"
+    },
+    "task:complete": {
+      "rule": {
+        "all": [
+          "has_assignee",
+          "has_required_fields"
+        ]
+      },
+      "status": 422,
+      "message": "This task can't be marked as completed yet"
+    }
+  },
+  "conditions": {
+    "has_assignee": "Assign the task to someone first",
+    "has_required_fields": "Title, description, due date and priority must all be filled in"
+  }
+}
