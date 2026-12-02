@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, request_id_var
-from app.routers import auth, health
+from app.routers import auth, health, projects
 
 logger = logging.getLogger("app.request")
 
@@ -52,7 +52,7 @@ def create_app() -> FastAPI:
         finally:
             request_id_var.reset(token)
 
-    for module in (health, auth):
+    for module in (health, auth, projects):
         app.include_router(module.router, prefix="/api")
     return app
 

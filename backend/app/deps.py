@@ -1,7 +1,8 @@
+from dataclasses import dataclass
 from typing import Annotated
 
 import jwt
-from fastapi import Depends
+from fastapi import Depends, Query
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -31,3 +32,19 @@ def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+@dataclass(frozen=True)
+class PageParams:
+    page: int
+    limit: int
+
+
+def pagination(
+    page: Annotated[int, Query(ge=1, le=10000)] = 1,
+    limit: Annotated[int, Query(ge=1, le=100)] = 10,
+) -> PageParams:
+    return PageParams(page, limit)
+
+
+Pagination = Annotated[PageParams, Depends(pagination)]
