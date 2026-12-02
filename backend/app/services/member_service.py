@@ -6,6 +6,7 @@ from app.core.exceptions import Conflict, NotFound
 from app.models import ProjectMember, Task, TaskStatus, User
 from app.schemas.common import UserBrief
 from app.schemas.project import MemberIn, MemberOut
+from app.services.activity_service import record
 from app.services.project_service import load_project
 
 
@@ -31,6 +32,7 @@ def add_member(db: Session, user: User, project_id: int, data: MemberIn) -> Memb
         raise Conflict("This user is already a member")
     membership = ProjectMember(project_id=project.id, user_id=target.id)
     db.add(membership)
+    record(db, project.id, user, "member.added", name=target.name)
     try:
         db.commit()
     except IntegrityError:
@@ -57,5 +59,6 @@ def remove_member(db: Session, user: User, project_id: int, member_id: int) -> N
         )
         .values(assignee_id=None)
     )
+    record(db, project.id, user, "member.removed", name=membership.user.name)
     project.members.remove(membership)
     db.commit()

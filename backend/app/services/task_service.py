@@ -10,6 +10,7 @@ from app.core.exceptions import BusinessRuleError, NotFound
 from app.models import Project, Task, TaskStatus, User
 from app.schemas.common import UserBrief
 from app.schemas.task import TaskCreate, TaskOut, TaskPermissions, today
+from app.services.activity_service import record
 from app.services.project_service import load_project
 from app.services.query import like_pattern
 
@@ -136,6 +137,8 @@ def create(db: Session, user: User, project_id: int, data: TaskCreate) -> Task:
         created_by=user.id,
     )
     db.add(task)
+    db.flush()
+    record(db, project.id, user, "task.created", task.id, title=task.title)
     db.commit()
     return get_task(db, task.id)
 
@@ -148,6 +151,7 @@ def update(db: Session, user: User, task_id: int, changes: dict) -> Task:
         raise BusinessRuleError("Due date can't be in the past")
 
     was_completed = task.status == TaskStatus.COMPLETED
+    before = {field: getattr(task, field) for field in changes}
     for field, value in changes.items():
         setattr(task, field, value)
     try:
@@ -160,11 +164,44 @@ def update(db: Session, user: User, task_id: int, changes: dict) -> Task:
         task.completed_at = datetime.now(UTC)
     elif task.status != TaskStatus.COMPLETED:
         task.completed_at = None
+    log_changes(db, user, task, before)
     db.commit()
     return get_task(db, task.id)
 
 
+def log_changes(db: Session, user: User, task: Task, before: dict) -> None:
+    changed = [f for f, old in before.items() if getattr(task, f) != old]
+    if "status" in changed:
+        record(
+            db,
+            task.project_id,
+            user,
+            "task.status_changed",
+            task.id,
+            title=task.title,
+            old=before["status"],
+            new=task.status,
+        )
+    if "assignee_id" in changed:
+        assignee = next(
+            (m.user for m in task.project.members if m.user_id == task.assignee_id), None
+        )
+        record(
+            db,
+            task.project_id,
+            user,
+            "task.assigned",
+            task.id,
+            title=task.title,
+            assignee=assignee.name if assignee else None,
+        )
+    rest = [f for f in changed if f not in ("status", "assignee_id")]
+    if rest:
+        record(db, task.project_id, user, "task.updated", task.id, title=task.title, fields=rest)
+
+
 def delete(db: Session, user: User, task_id: int) -> None:
     task = load_task(db, user, task_id, "task:delete")
+    record(db, task.project_id, user, "task.deleted", title=task.title)
     db.delete(task)
     db.commit()

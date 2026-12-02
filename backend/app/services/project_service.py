@@ -14,6 +14,7 @@ from app.schemas.project import (
     ProjectPermissions,
     TaskCounts,
 )
+from app.services.activity_service import record
 from app.services.query import like_pattern
 
 
@@ -135,6 +136,8 @@ def create(db: Session, user: User, data: ProjectIn) -> Project:
     project = Project(name=data.name, description=data.description, owner_id=user.id)
     project.members.append(ProjectMember(user_id=user.id))
     db.add(project)
+    db.flush()
+    record(db, project.id, user, "project.created", name=project.name)
     db.commit()
     return get_project(db, project.id)
 
@@ -143,6 +146,7 @@ def update(db: Session, user: User, project_id: int, data: ProjectIn) -> Project
     project = load_project(db, user, project_id, "project:update")
     project.name = data.name
     project.description = data.description
+    record(db, project.id, user, "project.updated", name=project.name)
     db.commit()
     return project
 
