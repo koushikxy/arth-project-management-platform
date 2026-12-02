@@ -66,6 +66,7 @@ def get_project(db: Session, project_id: int) -> Project:
             selectinload(Project.owner),
             selectinload(Project.members).selectinload(ProjectMember.user),
         )
+        .execution_options(populate_existing=True)
     )
     if project is None:
         raise NotFound("Project not found")
