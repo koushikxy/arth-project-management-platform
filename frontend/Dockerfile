@@ -8,7 +8,11 @@ ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+ENV API_UPSTREAM=http://backend:8000 \
+    TRUSTED_PROXY=127.0.0.1 \
+    TRUSTED_PROXY_V6=::1 \
+    CLIENT_IP_HEADER=X-Real-IP
+COPY default.conf.template /etc/nginx/templates/default.conf.template
 COPY security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
