@@ -6,10 +6,12 @@ import AppLayout from './layouts/AppLayout'
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Login = lazy(() => import('./pages/Login'))
+const MyTasks = lazy(() => import('./pages/MyTasks'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail'))
 const Projects = lazy(() => import('./pages/Projects'))
 const Register = lazy(() => import('./pages/Register'))
+const TaskDetail = lazy(() => import('./pages/TaskDetail'))
 
 function PageLoader() {
   return (
@@ -32,6 +34,8 @@ export default function App() {
             <Route index element={<Dashboard />} />
             <Route path="projects" element={<Projects />} />
             <Route path="projects/:projectId" element={<ProjectDetail />} />
+            <Route path="tasks/:taskId" element={<TaskDetail />} />
+            <Route path="my-tasks" element={<MyTasks />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Route>
