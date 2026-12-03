@@ -1,4 +1,6 @@
-import { forwardRef, useId } from 'react'
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
+import { forwardRef, useId, useState } from 'react'
+import { Link } from 'react-router'
 import { initials } from '../utils/format'
 
 const variants = {
@@ -45,22 +47,42 @@ export const Field = forwardRef(function Field(
 ) {
   const id = useId()
   const Tag = as
+  const [visible, setVisible] = useState(false)
+  const isPassword = props.type === 'password'
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined
   return (
     <div className={className}>
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium">
         {label}
       </label>
-      <Tag
-        id={id}
-        ref={ref}
-        className={`${inputClass} ${error ? 'border-danger' : 'border-line'}`}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        {...props}
-      >
-        {children}
-      </Tag>
+      <div className="relative">
+        <Tag
+          id={id}
+          ref={ref}
+          className={`${inputClass} ${error ? 'border-danger' : 'border-line'} ${isPassword ? 'pr-10' : ''}`}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          {...props}
+          type={isPassword && visible ? 'text' : props.type}
+        >
+          {children}
+        </Tag>
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setVisible((v) => !v)}
+            aria-label={visible ? 'Hide password' : 'Show password'}
+            aria-pressed={visible}
+            className="absolute inset-y-0 right-0 grid w-10 place-items-center rounded-r-lg text-muted hover:text-ink"
+          >
+            {visible ? (
+              <EyeOff className="size-4" aria-hidden />
+            ) : (
+              <Eye className="size-4" aria-hidden />
+            )}
+          </button>
+        )}
+      </div>
       {error ? (
         <p id={`${id}-error`} className="mt-1.5 text-sm text-danger">
           {error}
@@ -147,5 +169,17 @@ export function PageHeader({ title, description, actions, children }) {
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </header>
+  )
+}
+
+export function BackLink({ to, children }) {
+  return (
+    <Link
+      to={to}
+      className="mb-3 inline-flex items-center gap-1.5 py-1 text-[13px] font-medium text-muted hover:text-ink"
+    >
+      <ArrowLeft className="size-3.5" aria-hidden />
+      {children}
+    </Link>
   )
 }

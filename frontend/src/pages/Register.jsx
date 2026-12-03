@@ -6,6 +6,7 @@ import { authApi } from '../api/endpoints'
 import { Button, Field } from '../components/ui'
 import AuthLayout from '../layouts/AuthLayout'
 import { applyServerErrors } from '../utils/forms'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const schema = z
   .object({
@@ -23,6 +24,7 @@ const schema = z
   })
 
 export default function Register() {
+  usePageTitle('Create account')
   const navigate = useNavigate()
   const {
     register,

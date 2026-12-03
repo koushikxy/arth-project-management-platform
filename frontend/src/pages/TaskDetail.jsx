@@ -19,10 +19,11 @@ import { DueDate, PriorityTag } from '../components/Badges'
 import { ConfirmDialog, Modal } from '../components/Modal'
 import { StatusSelect } from '../components/StatusSelect'
 import { TaskForm } from '../components/TaskForm'
-import { Avatar, Button, ErrorState, PageHeader, Skeleton } from '../components/ui'
+import { Avatar, BackLink, Button, ErrorState, PageHeader, Skeleton } from '../components/ui'
 import { useProjectEvents } from '../hooks/useProjectEvents'
 import { useDeleteTask, useInvalidateTasks } from '../hooks/useTaskMutations'
 import { dateTime, longDate, projectColor } from '../utils/format'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 function Row({ label, icon: Icon, children }) {
   return (
@@ -55,6 +56,7 @@ export default function TaskDetail() {
 
   const query = useQuery({ queryKey: ['task', id], queryFn: () => tasksApi.get(id) })
   const task = query.data?.data
+  usePageTitle(task?.title)
   useProjectEvents(task?.project_id)
   const project = useQuery({
     queryKey: ['project', task?.project_id],
@@ -91,6 +93,7 @@ export default function TaskDetail() {
           : errorMessage(query.error)
     return (
       <>
+        <BackLink to="/my-tasks">My tasks</BackLink>
         <PageHeader title="Task unavailable" />
         <ErrorState message={message} onRetry={status >= 500 || !status ? query.refetch : null} />
       </>
@@ -105,6 +108,7 @@ export default function TaskDetail() {
 
   return (
     <div>
+      <BackLink to={`/projects/${task.project_id}`}>{task.project_name}</BackLink>
       <PageHeader
         title={task.title}
         actions={

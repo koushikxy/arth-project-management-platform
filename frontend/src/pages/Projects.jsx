@@ -11,10 +11,12 @@ import { ProjectCard } from '../components/ProjectCard'
 import { ProjectForm } from '../components/ProjectForm'
 import { Button, EmptyState, ErrorState, PageHeader, Skeleton } from '../components/ui'
 import { useDebounce } from '../hooks/useDebounce'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const PAGE_SIZE = 12
 
 export default function Projects() {
+  usePageTitle('Projects')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [params, setParams] = useSearchParams()

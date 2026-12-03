@@ -6,6 +6,7 @@ import { Button, Field } from '../components/ui'
 import { useAuth } from '../context/auth'
 import AuthLayout from '../layouts/AuthLayout'
 import { applyServerErrors } from '../utils/forms'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const schema = z.object({
   email: z.string().trim().min(1, 'Enter your email').email('Enter a valid email address'),
@@ -13,6 +14,7 @@ const schema = z.object({
 })
 
 export default function Login() {
+  usePageTitle('Log in')
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()

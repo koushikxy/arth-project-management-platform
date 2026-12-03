@@ -159,6 +159,8 @@ Every line of the assignment and where to find it.
 | `.env.example` | Repository root |
 | Database migration files | `backend/alembic/versions` |
 
+I also went through the most starred public pre-deploy checklists (front end, API security and production readiness) and recorded each item and its status in [docs/pre-deploy-checklist.md](docs/pre-deploy-checklist.md).
+
 ## Architecture
 
 ```mermaid
@@ -446,7 +448,7 @@ npm run dev                      # http://localhost:5173, proxies /api to :8000
 
 ```bash
 cd backend && pytest --cov=app          # 217 tests
-cd frontend && npm test                 # 10 tests
+cd frontend && npm test                 # 11 tests
 ```
 
 Backend tests run against SQLite by default so they need nothing installed, and against PostgreSQL when `TEST_DATABASE_URL` is set, which is what CI does. Redis is replaced by fakeredis where a test needs it.

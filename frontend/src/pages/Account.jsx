@@ -6,6 +6,7 @@ import { Pagination } from '../components/Pagination'
 import { Avatar, EmptyState, ErrorState, PageHeader, Skeleton } from '../components/ui'
 import { useAuth } from '../context/auth'
 import { dateTime, longDate } from '../utils/format'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const LABELS = {
   'account.created': 'Account created',
@@ -25,6 +26,7 @@ function browserName(agent) {
 }
 
 export default function Account() {
+  usePageTitle('Account')
   const { user } = useAuth()
   const [page, setPage] = useState(1)
   const query = useQuery({

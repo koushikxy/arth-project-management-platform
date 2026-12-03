@@ -1,8 +1,10 @@
 import { Link } from 'react-router'
 import { TaskList } from '../components/TaskList'
 import { PageHeader } from '../components/ui'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 export default function MyTasks() {
+  usePageTitle('My tasks')
   return (
     <>
       <PageHeader title="My tasks" description="Tasks assigned to you across all your projects." />

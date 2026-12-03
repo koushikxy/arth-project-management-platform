@@ -15,6 +15,7 @@ import { ProjectCard } from '../components/ProjectCard'
 import { Avatar, EmptyState, ErrorState, PageHeader, Skeleton } from '../components/ui'
 import { useAuth } from '../context/auth'
 import { projectColor, statusOf } from '../utils/format'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const STATS = [
   { key: 'total_projects', label: 'Total projects', icon: FolderKanban },
@@ -60,6 +61,7 @@ function Section({ title, link, children }) {
 }
 
 export default function Dashboard() {
+  usePageTitle('Dashboard')
   const { user } = useAuth()
   const { data, isPending, isError, error, refetch } = useQuery({
     queryKey: ['dashboard'],
@@ -150,16 +152,22 @@ export default function Dashboard() {
                 >
                   <StatusIcon status={t.status} />
                   <span className="min-w-0 flex-1 truncate font-medium">{t.title}</span>
-                  <span className="inline-flex items-center gap-1.5 text-[13px] text-muted">
+                  <span className="flex items-center gap-1.5 text-[13px] text-muted sm:w-44 sm:shrink-0">
                     <span
-                      className={`size-2 rounded-[2px] ${projectColor(t.project_id)}`}
+                      className={`size-2 shrink-0 rounded-[2px] ${projectColor(t.project_id)}`}
                       aria-hidden
                     />
-                    {t.project_name}
+                    <span className="truncate">{t.project_name}</span>
                   </span>
-                  <span className="w-28 text-[13px] text-muted">{statusOf(t.status).label}</span>
-                  <DueDate value={t.due_date} overdue={t.is_overdue} />
-                  <Avatar user={t.assignee} size="size-6" />
+                  <span className="text-[13px] text-muted sm:w-24 sm:shrink-0">
+                    {statusOf(t.status).label}
+                  </span>
+                  <span className="flex sm:w-32 sm:shrink-0 sm:justify-end">
+                    <DueDate value={t.due_date} overdue={t.is_overdue} />
+                  </span>
+                  <span className="grid size-6 shrink-0 place-items-center">
+                    <Avatar user={t.assignee} size="size-6" />
+                  </span>
                 </Link>
               </li>
             ))}

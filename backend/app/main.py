@@ -18,7 +18,7 @@ logger = logging.getLogger("app.request")
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level)
-    docs = settings.docs_enabled
+    docs = settings.docs_enabled and settings.environment.strip().lower() != "production"
     app = FastAPI(
         title="Taskboard API",
         version="1.0.0",

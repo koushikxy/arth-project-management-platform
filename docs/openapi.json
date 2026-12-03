@@ -459,6 +459,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Project Id"
             }
@@ -505,6 +506,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Project Id"
             }
@@ -561,6 +563,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Project Id"
             }
@@ -602,6 +605,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Project Id"
             }
@@ -648,6 +652,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Project Id"
             }
@@ -706,6 +711,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Project Id"
             }
@@ -716,6 +722,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "User Id"
             }
@@ -759,6 +766,7 @@
               "anyOf": [
                 {
                   "type": "integer",
+                  "maximum": 2147483647,
                   "minimum": 1
                 },
                 {
@@ -825,7 +833,7 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "pattern": "^(me|[1-9][0-9]{0,9})$"
+                  "pattern": "^(me|[1-9][0-9]{0,8})$"
                 },
                 {
                   "type": "null"
@@ -924,6 +932,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Project Id"
             }
@@ -985,7 +994,7 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "pattern": "^(me|[1-9][0-9]{0,9})$"
+                  "pattern": "^(me|[1-9][0-9]{0,8})$"
                 },
                 {
                   "type": "null"
@@ -1082,6 +1091,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Project Id"
             }
@@ -1140,6 +1150,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Task Id"
             }
@@ -1186,6 +1197,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Task Id"
             }
@@ -1242,6 +1254,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Task Id"
             }
@@ -1298,6 +1311,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Task Id"
             }
@@ -1339,6 +1353,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Task Id"
             }
@@ -1385,6 +1400,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Task Id"
             }
@@ -1443,6 +1459,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Attachment Id"
             }
@@ -1489,6 +1506,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Attachment Id"
             }
@@ -1556,6 +1574,7 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Project Id"
             }
@@ -2363,6 +2382,7 @@
             "type": "string",
             "maxLength": 100,
             "minLength": 3,
+            "pattern": "^[^\\x00-\\x1f\\x7f]+$",
             "title": "Name"
           },
           "description": {
@@ -2479,6 +2499,7 @@
             "type": "string",
             "maxLength": 100,
             "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f]+$",
             "title": "Name"
           },
           "email": {
@@ -2529,6 +2550,7 @@
             "type": "string",
             "maxLength": 200,
             "minLength": 3,
+            "pattern": "^[^\\x00-\\x1f\\x7f]+$",
             "title": "Title"
           },
           "description": {
@@ -2563,6 +2585,7 @@
             "anyOf": [
               {
                 "type": "integer",
+                "maximum": 2147483647.0,
                 "minimum": 1.0
               },
               {
@@ -2696,7 +2719,8 @@
               {
                 "type": "string",
                 "maxLength": 200,
-                "minLength": 3
+                "minLength": 3,
+                "pattern": "^[^\\x00-\\x1f\\x7f]+$"
               },
               {
                 "type": "null"
@@ -2752,6 +2776,7 @@
             "anyOf": [
               {
                 "type": "integer",
+                "maximum": 2147483647.0,
                 "minimum": 1.0
               },
               {
@@ -2807,6 +2832,7 @@
             "type": "string",
             "maxLength": 200,
             "minLength": 3,
+            "pattern": "^[^\\x00-\\x1f\\x7f]+$",
             "title": "Title"
           },
           "description": {
@@ -2843,6 +2869,7 @@
             "anyOf": [
               {
                 "type": "integer",
+                "maximum": 2147483647.0,
                 "minimum": 1.0
               },
               {

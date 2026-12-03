@@ -12,9 +12,10 @@ import { ConfirmDialog, Modal } from '../components/Modal'
 import { ProjectForm } from '../components/ProjectForm'
 import { TaskForm } from '../components/TaskForm'
 import { TaskList } from '../components/TaskList'
-import { Avatar, Button, ErrorState, PageHeader, Skeleton } from '../components/ui'
+import { Avatar, BackLink, Button, ErrorState, PageHeader, Skeleton } from '../components/ui'
 import { useProjectEvents } from '../hooks/useProjectEvents'
 import { useInvalidateTasks } from '../hooks/useTaskMutations'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const TABS = [
   { id: 'board', label: 'Board', icon: Columns3 },
@@ -28,7 +29,7 @@ function Tabs({ current, onChange, counts }) {
     <div
       role="tablist"
       aria-label="Project views"
-      className="mb-5 flex gap-1 overflow-x-auto border-b border-line"
+      className="mb-5 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line"
     >
       {TABS.map((tab) => (
         <button
@@ -39,7 +40,7 @@ function Tabs({ current, onChange, counts }) {
           aria-selected={current === tab.id}
           aria-controls={`panel-${tab.id}`}
           onClick={() => onChange(tab.id)}
-          className={`-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2 text-[13px] font-medium ${
+          className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2 text-[13px] font-medium ${
             current === tab.id
               ? 'border-ink text-ink'
               : 'border-transparent text-muted hover:text-ink'
@@ -69,6 +70,7 @@ export default function ProjectDetail() {
   const query = useQuery({ queryKey: ['project', id], queryFn: () => projectsApi.get(id) })
   const live = useProjectEvents(query.isSuccess ? id : null)
   const project = query.data?.data
+  usePageTitle(project?.name)
 
   const createTask = useMutation({
     mutationFn: (body) => tasksApi.create(id, body),
@@ -122,6 +124,7 @@ export default function ProjectDetail() {
           : errorMessage(query.error)
     return (
       <>
+        <BackLink to="/projects">All projects</BackLink>
         <PageHeader title="Project unavailable" />
         <ErrorState message={message} onRetry={status >= 500 || !status ? query.refetch : null} />
         <Link to="/projects" className="mt-4 inline-block py-1 text-sm text-accent hover:underline">
@@ -136,6 +139,7 @@ export default function ProjectDetail() {
 
   return (
     <>
+      <BackLink to="/projects">All projects</BackLink>
       <PageHeader
         title={project.name}
         description={project.description}

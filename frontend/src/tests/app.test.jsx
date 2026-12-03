@@ -29,6 +29,16 @@ describe('Login form', () => {
     expect(login).not.toHaveBeenCalled()
   })
 
+  it('shows and hides the password with the eye button', async () => {
+    renderWith(<Login />)
+    const input = screen.getByLabelText('Password')
+    expect(input).toHaveAttribute('type', 'password')
+    await userEvent.click(screen.getByRole('button', { name: 'Show password' }))
+    expect(input).toHaveAttribute('type', 'text')
+    await userEvent.click(screen.getByRole('button', { name: 'Hide password' }))
+    expect(input).toHaveAttribute('type', 'password')
+  })
+
   it('rejects a malformed email', async () => {
     renderWith(<Login />)
     await userEvent.type(screen.getByLabelText('Email'), 'not-an-email')
