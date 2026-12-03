@@ -6,7 +6,8 @@ RUN pip install --prefix=/install -r requirements.txt
 
 FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
-RUN groupadd --system app && useradd --system --gid app --home /app app
+RUN groupadd --system app && useradd --system --gid app --home /app app \
+  && mkdir -p /app/uploads && chown app:app /app/uploads
 COPY --from=build /install /usr/local
 WORKDIR /app
 COPY --chown=app:app alembic.ini ./

@@ -10,7 +10,7 @@ from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import configure_logging, request_id_var
 from app.core.rate_limit import limiter, rate_limited
-from app.routers import auth, dashboard, health, projects, tasks, ws
+from app.routers import attachments, auth, dashboard, health, projects, tasks, ws
 
 logger = logging.getLogger("app.request")
 
@@ -56,7 +56,7 @@ def create_app() -> FastAPI:
         finally:
             request_id_var.reset(token)
 
-    for module in (health, auth, projects, tasks, dashboard, ws):
+    for module in (health, auth, projects, tasks, attachments, dashboard, ws):
         app.include_router(module.router, prefix="/api")
     return app
 

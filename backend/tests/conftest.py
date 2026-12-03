@@ -6,6 +6,8 @@ os.environ["DATABASE_URL"] = os.environ.get(
     "TEST_DATABASE_URL", f"sqlite:///{tempfile.mkdtemp()}/test.db"
 )
 os.environ["RATE_LIMIT_ENABLED"] = "false"
+os.environ["UPLOAD_DIR"] = tempfile.mkdtemp()
+os.environ["MAX_UPLOAD_MB"] = "1"
 os.environ["ENVIRONMENT"] = "test"
 
 import pytest  # noqa: E402

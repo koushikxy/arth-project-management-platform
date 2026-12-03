@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_tls: bool = False
     mail_from: str = "Taskboard <noreply@taskboard.local>"
+    upload_dir: str = "uploads"
+    max_upload_mb: int = 5
 
     @field_validator("jwt_algorithm")
     @classmethod

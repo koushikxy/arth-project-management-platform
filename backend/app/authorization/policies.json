@@ -51,6 +51,23 @@
       },
       "status": 422,
       "message": "This task can't be marked as completed yet"
+    },
+    "attachment:upload": {
+      "rule": "is_member",
+      "message": "Only project members can attach files"
+    },
+    "attachment:view": {
+      "rule": "is_member",
+      "message": "You are not a member of this project"
+    },
+    "attachment:delete": {
+      "rule": {
+        "any": [
+          "is_uploader",
+          "is_owner"
+        ]
+      },
+      "message": "Only the person who uploaded a file or the project owner can delete it"
     }
   },
   "conditions": {

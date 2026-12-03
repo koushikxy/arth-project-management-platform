@@ -3,9 +3,10 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.authorization.engine import authorize, can
 from app.authorization.scopes import visible_project_ids
+from app.core import storage
 from app.core.exceptions import NotFound
 from app.core.realtime import publish
-from app.models import Project, ProjectMember, Task, TaskStatus, User
+from app.models import Attachment, Project, ProjectMember, Task, TaskStatus, User
 from app.schemas.common import UserBrief
 from app.schemas.project import (
     MemberOut,
@@ -160,7 +161,11 @@ def update(db: Session, user: User, project_id: int, data: ProjectIn) -> Project
 def delete(db: Session, user: User, project_id: int) -> None:
     project = load_project(db, user, project_id, "project:delete")
     member_ids = tuple(m.user_id for m in project.members)
+    keys = db.scalars(
+        select(Attachment.storage_key).join(Task).where(Task.project_id == project.id)
+    ).all()
     db.delete(project)
     db.commit()
+    storage.remove(*keys)
     forget_dashboards(member_ids)
     publish(project_id, "project.deleted", actor_id=user.id)

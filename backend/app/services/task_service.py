@@ -6,9 +6,10 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.authorization.engine import authorize, can
 from app.authorization.scopes import visible_project_ids
+from app.core import storage
 from app.core.exceptions import BusinessRuleError, NotFound
 from app.jobs import enqueue, notify_task_assigned
-from app.models import Project, Task, TaskStatus, User
+from app.models import Attachment, Project, Task, TaskStatus, User
 from app.schemas.common import UserBrief
 from app.schemas.task import TaskCreate, TaskOut, TaskPermissions, today
 from app.services.activity_service import record
@@ -214,6 +215,8 @@ def delete(db: Session, user: User, task_id: int) -> None:
     task = load_task(db, user, task_id, "task:delete")
     record(db, task.project_id, user, "task.deleted", title=task.title)
     project = task.project
+    keys = db.scalars(select(Attachment.storage_key).where(Attachment.task_id == task.id)).all()
     db.delete(task)
     db.commit()
+    storage.remove(*keys)
     project_changed(project, event="task.deleted", task_id=task_id, actor_id=user.id)

@@ -21,6 +21,10 @@ def is_assignee(user, task) -> bool:
     return task.assignee_id is not None and task.assignee_id == user.id
 
 
+def is_uploader(user, attachment) -> bool:
+    return attachment.uploaded_by is not None and attachment.uploaded_by == user.id
+
+
 def status_is_todo(user, task) -> bool:
     return task.status == "todo"
 
@@ -40,6 +44,7 @@ CONDITIONS = {
         is_owner,
         is_creator,
         is_assignee,
+        is_uploader,
         status_is_todo,
         has_assignee,
         has_required_fields,

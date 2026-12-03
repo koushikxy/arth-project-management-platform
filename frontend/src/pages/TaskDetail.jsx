@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { errorMessage } from '../api/client'
 import { projectsApi, tasksApi } from '../api/endpoints'
+import { Attachments } from '../components/Attachments'
 import { DueDate, PriorityTag } from '../components/Badges'
 import { ConfirmDialog, Modal } from '../components/Modal'
 import { StatusSelect } from '../components/StatusSelect'
@@ -161,6 +162,8 @@ export default function TaskDetail() {
           <p className="text-muted">No description yet. Add one before completing the task.</p>
         )}
       </section>
+
+      <Attachments task={task} />
 
       {(cannotEdit || !task.permissions.delete) && (
         <p className="mt-8 border-t border-line pt-4 text-sm text-muted">

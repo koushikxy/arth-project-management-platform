@@ -25,6 +25,10 @@ function describe({ action, details }) {
       return details.assignee
         ? `assigned “${details.title}” to ${details.assignee}`
         : `unassigned “${details.title}”`
+    case 'attachment.added':
+      return `attached ${details.file} to “${details.title}”`
+    case 'attachment.removed':
+      return `removed ${details.file} from “${details.title}”`
     default:
       return `updated “${details.title}”`
   }
