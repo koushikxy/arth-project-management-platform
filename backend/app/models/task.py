@@ -45,6 +45,7 @@ class Task(Timestamps, Base):
         ForeignKey("users.id", ondelete="SET NULL"), index=True
     )
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reminder_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     project: Mapped[Project] = relationship()
     creator: Mapped[User] = relationship(foreign_keys=[created_by])

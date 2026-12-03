@@ -6,9 +6,19 @@ from app.models import Task, TaskStatus, User
 from app.schemas.dashboard import Dashboard, DashboardStats
 from app.schemas.task import today
 from app.services import project_service, task_service
+from app.services.cache import DASHBOARD_TTL, dashboard_key, get_json, set_json
 
 
 def build(db: Session, user: User) -> Dashboard:
+    cached = get_json(dashboard_key(user.id))
+    if cached:
+        return Dashboard.model_validate(cached)
+    dashboard = compute(db, user)
+    set_json(dashboard_key(user.id), dashboard.model_dump(mode="json"), DASHBOARD_TTL)
+    return dashboard
+
+
+def compute(db: Session, user: User) -> Dashboard:
     visible = visible_project_ids(user.id)
     open_task = Task.status != TaskStatus.COMPLETED
     total_projects = db.scalar(select(func.count()).select_from(visible.subquery()))

@@ -15,6 +15,8 @@ from app.schemas.project import (
     TaskCounts,
 )
 from app.services.activity_service import record
+from app.services.cache import forget_dashboards
+from app.services.events import project_changed
 from app.services.query import like_pattern
 
 
@@ -139,7 +141,9 @@ def create(db: Session, user: User, data: ProjectIn) -> Project:
     db.flush()
     record(db, project.id, user, "project.created", name=project.name)
     db.commit()
-    return get_project(db, project.id)
+    project = get_project(db, project.id)
+    project_changed(project)
+    return project
 
 
 def update(db: Session, user: User, project_id: int, data: ProjectIn) -> Project:
@@ -148,10 +152,13 @@ def update(db: Session, user: User, project_id: int, data: ProjectIn) -> Project
     project.description = data.description
     record(db, project.id, user, "project.updated", name=project.name)
     db.commit()
+    project_changed(project)
     return project
 
 
 def delete(db: Session, user: User, project_id: int) -> None:
     project = load_project(db, user, project_id, "project:delete")
+    member_ids = tuple(m.user_id for m in project.members)
     db.delete(project)
     db.commit()
+    forget_dashboards(member_ids)

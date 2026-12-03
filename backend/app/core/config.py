@@ -21,6 +21,14 @@ class Settings(BaseSettings):
     docs_enabled: bool = True
     rate_limit_enabled: bool = True
     seed_demo: bool = False
+    redis_url: str = ""
+    app_url: str = "http://localhost:3000"
+    smtp_host: str = ""
+    smtp_port: int = 1025
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_tls: bool = False
+    mail_from: str = "Taskboard <noreply@taskboard.local>"
 
     @field_validator("jwt_algorithm")
     @classmethod

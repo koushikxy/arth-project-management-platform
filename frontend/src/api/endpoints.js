@@ -27,6 +27,17 @@ export const tasksApi = {
   remove: (id) => api.delete(`/tasks/${id}`),
 }
 
+export const attachmentsApi = {
+  list: (taskId) => data(api.get(`/tasks/${taskId}/attachments`)),
+  upload: (taskId, file) => {
+    const form = new FormData()
+    form.append('file', file)
+    return data(api.post(`/tasks/${taskId}/attachments`, form, { timeout: 120000 }))
+  },
+  download: (id) => data(api.get(`/attachments/${id}/download`, { responseType: 'blob' })),
+  remove: (id) => api.delete(`/attachments/${id}`),
+}
+
 export const dashboardApi = {
   get: () => data(api.get('/dashboard/stats')),
 }

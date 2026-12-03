@@ -7,10 +7,12 @@ from sqlalchemy.orm import Session, selectinload
 from app.authorization.engine import authorize, can
 from app.authorization.scopes import visible_project_ids
 from app.core.exceptions import BusinessRuleError, NotFound
+from app.jobs import enqueue, notify_task_assigned
 from app.models import Project, Task, TaskStatus, User
 from app.schemas.common import UserBrief
 from app.schemas.task import TaskCreate, TaskOut, TaskPermissions, today
 from app.services.activity_service import record
+from app.services.events import project_changed
 from app.services.project_service import load_project
 from app.services.query import like_pattern
 
@@ -140,6 +142,9 @@ def create(db: Session, user: User, project_id: int, data: TaskCreate) -> Task:
     db.flush()
     record(db, project.id, user, "task.created", task.id, title=task.title)
     db.commit()
+    project_changed(project)
+    if task.assignee_id:
+        enqueue(notify_task_assigned, task.id, user.id)
     return get_task(db, task.id)
 
 
@@ -164,8 +169,13 @@ def update(db: Session, user: User, task_id: int, changes: dict) -> Task:
         task.completed_at = datetime.now(UTC)
     elif task.status != TaskStatus.COMPLETED:
         task.completed_at = None
+    if task.due_date != before.get("due_date", task.due_date):
+        task.reminder_sent_at = None
     log_changes(db, user, task, before)
     db.commit()
+    project_changed(task.project)
+    if task.assignee_id and task.assignee_id != before.get("assignee_id", task.assignee_id):
+        enqueue(notify_task_assigned, task.id, user.id)
     return get_task(db, task.id)
 
 
@@ -203,5 +213,7 @@ def log_changes(db: Session, user: User, task: Task, before: dict) -> None:
 def delete(db: Session, user: User, task_id: int) -> None:
     task = load_task(db, user, task_id, "task:delete")
     record(db, task.project_id, user, "task.deleted", title=task.title)
+    project = task.project
     db.delete(task)
     db.commit()
+    project_changed(project)
