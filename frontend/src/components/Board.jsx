@@ -1,0 +1,181 @@
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core'
+import { CSS } from '@dnd-kit/utilities'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router'
+import { toast } from 'sonner'
+import { errorMessage } from '../api/client'
+import { tasksApi } from '../api/endpoints'
+import { explain, useInvalidateTasks } from '../hooks/useTaskMutations'
+import { STATUSES } from '../utils/format'
+import { DueDate, PriorityTag } from './Badges'
+import { StatusSelect } from './StatusSelect'
+import { Avatar, ErrorState, Skeleton } from './ui'
+
+const BOARD_LIMIT = 100
+
+function Card({ task }) {
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+    id: task.id,
+    disabled: !task.permissions.update,
+  })
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform) }}
+      className={`rounded-md border border-line bg-surface p-3 ${isDragging ? 'relative z-10 shadow-lg' : ''}`}
+    >
+      <div className="flex items-start gap-2">
+        <Link
+          to={`/tasks/${task.id}`}
+          className="min-w-0 flex-1 py-0.5 text-sm font-medium [overflow-wrap:anywhere] hover:underline"
+        >
+          {task.title}
+        </Link>
+        {task.permissions.update && (
+          <button
+            type="button"
+            className="-m-1 touch-none rounded p-1 text-stone-400 hover:bg-subtle hover:text-ink"
+            aria-label={`Move ${task.title}`}
+            {...attributes}
+            {...listeners}
+          >
+            <svg viewBox="0 0 16 16" className="size-4" aria-hidden>
+              {[4, 8, 12].map((y) =>
+                [6, 10].map((x) => (
+                  <circle key={`${x}${y}`} cx={x} cy={y} r="1.2" fill="currentColor" />
+                )),
+              )}
+            </svg>
+          </button>
+        )}
+      </div>
+      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+        <PriorityTag priority={task.priority} />
+        <DueDate value={task.due_date} overdue={task.is_overdue} />
+        <span className="ml-auto">
+          {task.assignee ? (
+            <Avatar user={task.assignee} size="size-6" />
+          ) : (
+            <span className="text-xs text-muted">Unassigned</span>
+          )}
+        </span>
+      </div>
+      {task.permissions.update && (
+        <div className="mt-2.5 border-t border-line pt-2.5 md:hidden">
+          <StatusSelect task={task} />
+        </div>
+      )}
+    </li>
+  )
+}
+
+function Column({ status, tasks }) {
+  const { setNodeRef, isOver } = useDroppable({ id: status.value })
+  return (
+    <section
+      ref={setNodeRef}
+      aria-labelledby={`col-${status.value}`}
+      className={`flex min-h-48 flex-col rounded-lg border p-2.5 ${isOver ? 'border-accent bg-accent-soft' : 'border-line bg-subtle'}`}
+    >
+      <h3
+        id={`col-${status.value}`}
+        className="mb-2.5 flex items-center gap-2 px-1 text-sm font-medium"
+      >
+        <span className={`size-2 rounded-full ${status.color}`} aria-hidden />
+        {status.label}
+        <span className="font-mono text-xs text-muted">{tasks.length}</span>
+      </h3>
+      <ul className="flex flex-col gap-2">
+        {tasks.map((t) => (
+          <Card key={t.id} task={t} />
+        ))}
+      </ul>
+      {tasks.length === 0 && <p className="px-1 py-4 text-sm text-muted">Nothing here</p>}
+    </section>
+  )
+}
+
+export function Board({ projectId }) {
+  const queryClient = useQueryClient()
+  const invalidate = useInvalidateTasks()
+  const queryKey = ['tasks', { project_id: projectId, board: true }]
+  const query = useQuery({
+    queryKey,
+    queryFn: () => tasksApi.list({ project_id: projectId, limit: BOARD_LIMIT, sort: '-priority' }),
+  })
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor),
+  )
+
+  const move = useMutation({
+    mutationFn: ({ id, status }) => tasksApi.update(id, { status }),
+    onMutate: async ({ id, status }) => {
+      await queryClient.cancelQueries({ queryKey })
+      const previous = queryClient.getQueryData(queryKey)
+      queryClient.setQueryData(queryKey, (old) => ({
+        ...old,
+        data: old.data.map((t) => (t.id === id ? { ...t, status } : t)),
+      }))
+      return { previous }
+    },
+    onError: (error, _, context) => {
+      queryClient.setQueryData(queryKey, context.previous)
+      toast.error(explain(error))
+    },
+    onSettled: invalidate,
+  })
+
+  if (query.isPending) {
+    return (
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        {STATUSES.map((s) => (
+          <Skeleton key={s.value} className="h-64" />
+        ))}
+      </div>
+    )
+  }
+  if (query.isError) {
+    return <ErrorState message={errorMessage(query.error)} onRetry={() => query.refetch()} />
+  }
+
+  const tasks = query.data.data
+  const onDragEnd = ({ active, over }) => {
+    const task = tasks.find((t) => t.id === active.id)
+    if (over && task && task.status !== over.id) move.mutate({ id: task.id, status: over.id })
+  }
+
+  return (
+    <>
+      <DndContext
+        sensors={sensors}
+        onDragEnd={onDragEnd}
+        accessibility={{
+          screenReaderInstructions: {
+            draggable: 'Press space to pick up the task, arrow keys to move it, space to drop.',
+          },
+        }}
+      >
+        <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-3">
+          {STATUSES.map((s) => (
+            <Column key={s.value} status={s} tasks={tasks.filter((t) => t.status === s.value)} />
+          ))}
+        </div>
+      </DndContext>
+      {query.data.meta.total > BOARD_LIMIT && (
+        <p className="mt-3 text-sm text-muted">
+          The board shows the first {BOARD_LIMIT} tasks. Use the List tab to see all{' '}
+          {query.data.meta.total}.
+        </p>
+      )}
+    </>
+  )
+}

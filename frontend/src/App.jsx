@@ -7,6 +7,7 @@ import AppLayout from './layouts/AppLayout'
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Login = lazy(() => import('./pages/Login'))
 const NotFound = lazy(() => import('./pages/NotFound'))
+const ProjectDetail = lazy(() => import('./pages/ProjectDetail'))
 const Projects = lazy(() => import('./pages/Projects'))
 const Register = lazy(() => import('./pages/Register'))
 
@@ -30,6 +31,7 @@ export default function App() {
           <Route element={<AppLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="projects" element={<Projects />} />
+            <Route path="projects/:projectId" element={<ProjectDetail />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Route>
