@@ -7,6 +7,7 @@ const links = [
   { to: '/', label: 'Dashboard', end: true },
   { to: '/projects', label: 'Projects' },
   { to: '/my-tasks', label: 'My tasks' },
+  { to: '/account', label: 'Account' },
 ]
 
 function Logo() {

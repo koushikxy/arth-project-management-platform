@@ -6,6 +6,7 @@ export const authApi = {
   register: (body) => data(api.post('/auth/register', body)),
   login: (body) => data(api.post('/auth/login', body)),
   logout: () => api.post('/auth/logout'),
+  activity: (params) => data(api.get('/auth/activity', { params })),
 }
 
 export const projectsApi = {

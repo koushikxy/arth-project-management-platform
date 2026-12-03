@@ -36,13 +36,16 @@ def register(db: Session, data: RegisterIn) -> User:
     return user
 
 
-def authenticate(db: Session, data: LoginIn) -> User:
+def authenticate(db: Session, data: LoginIn, audit) -> User:
     user = db.scalar(select(User).where(User.email == data.email))
     if user is None:
         verify_password(data.password, DUMMY_HASH)
+        audit("login.failed", None)
         raise Unauthorized("Incorrect email or password")
     if not verify_password(data.password, user.password_hash):
+        audit("login.failed", user.id)
         raise Unauthorized("Incorrect email or password")
+    audit("login.succeeded", user.id)
     return user
 
 
@@ -70,12 +73,13 @@ def revoke_family(db: Session, family_id: str) -> None:
     db.commit()
 
 
-def rotate(db: Session, raw: str | None) -> tuple[User, str, str]:
+def rotate(db: Session, raw: str | None, audit) -> tuple[User, str, str]:
     token = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == hash_token(raw or "")))
     if token is None:
         raise Unauthorized("Session expired, please log in again")
     if token.revoked_at is not None:
         revoke_family(db, token.family_id)
+        audit("session.reuse_detected", token.user_id)
         raise Unauthorized("Session expired, please log in again")
     if as_utc(token.expires_at) <= datetime.now(UTC):
         raise Unauthorized("Session expired, please log in again")
@@ -85,7 +89,8 @@ def rotate(db: Session, raw: str | None) -> tuple[User, str, str]:
     return user, access, new_raw
 
 
-def logout(db: Session, raw: str | None) -> None:
+def logout(db: Session, raw: str | None, audit) -> None:
     token = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == hash_token(raw or "")))
     if token is not None:
         revoke_family(db, token.family_id)
+        audit("logout", token.user_id)

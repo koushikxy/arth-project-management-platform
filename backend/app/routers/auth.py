@@ -5,16 +5,20 @@ from fastapi import APIRouter, Cookie, Depends, Header, Request, Response, statu
 from app.core.config import get_settings
 from app.core.exceptions import PermissionDenied
 from app.core.rate_limit import limiter
-from app.deps import DB, CurrentUser
+from app.deps import DB, CurrentUser, Pagination
 from app.models import User
-from app.schemas.auth import LoginIn, RegisterIn, TokenOut, UserOut
-from app.schemas.common import Envelope
-from app.services import auth_service
+from app.schemas.auth import AuditEventOut, LoginIn, RegisterIn, TokenOut, UserOut
+from app.schemas.common import Envelope, Page, page_meta
+from app.services import audit_service, auth_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 COOKIE = "refresh_token"
 COOKIE_PATH = "/api/auth"
+
+
+def auditor(request: Request):
+    return lambda event, user_id: audit_service.record(request, event, user_id)
 
 
 def require_xhr(x_requested_with: Annotated[str | None, Header()] = None) -> None:
@@ -44,13 +48,14 @@ def token_response(response: Response, user: User, access: str, refresh: str) ->
 @limiter.limit("5/minute")
 def register(request: Request, data: RegisterIn, db: DB):
     user = auth_service.register(db, data)
+    audit_service.record(request, "account.created", user.id)
     return Envelope(message="Account created", data=UserOut.model_validate(user))
 
 
 @router.post("/login", response_model=Envelope[TokenOut])
 @limiter.limit("10/minute")
 def login(request: Request, data: LoginIn, db: DB, response: Response):
-    user = auth_service.authenticate(db, data)
+    user = auth_service.authenticate(db, data, auditor(request))
     access, refresh = auth_service.issue_tokens(db, user)
     return Envelope(message="Logged in", data=token_response(response, user, access, refresh))
 
@@ -63,13 +68,18 @@ def refresh(
     response: Response,
     refresh_token: Annotated[str | None, Cookie()] = None,
 ):
-    user, access, new_refresh = auth_service.rotate(db, refresh_token)
+    user, access, new_refresh = auth_service.rotate(db, refresh_token, auditor(request))
     return Envelope(data=token_response(response, user, access, new_refresh))
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_xhr)])
-def logout(db: DB, response: Response, refresh_token: Annotated[str | None, Cookie()] = None):
-    auth_service.logout(db, refresh_token)
+def logout(
+    request: Request,
+    db: DB,
+    response: Response,
+    refresh_token: Annotated[str | None, Cookie()] = None,
+):
+    auth_service.logout(db, refresh_token, auditor(request))
     response.delete_cookie(COOKIE, path=COOKIE_PATH)
     response.status_code = status.HTTP_204_NO_CONTENT
     return response
@@ -78,3 +88,9 @@ def logout(db: DB, response: Response, refresh_token: Annotated[str | None, Cook
 @router.get("/me", response_model=Envelope[UserOut])
 def me(user: CurrentUser):
     return Envelope(data=UserOut.model_validate(user))
+
+
+@router.get("/activity", response_model=Page[AuditEventOut])
+def my_security_activity(db: DB, user: CurrentUser, paging: Pagination):
+    items, total = audit_service.list_for_user(db, user, paging.page, paging.limit)
+    return Page(data=items, meta=page_meta(paging.page, paging.limit, total))

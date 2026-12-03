@@ -4,6 +4,7 @@ import { GuestOnly, RequireAuth } from './components/RouteGuards'
 import { Spinner } from './components/ui'
 import AppLayout from './layouts/AppLayout'
 
+const Account = lazy(() => import('./pages/Account'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Login = lazy(() => import('./pages/Login'))
 const MyTasks = lazy(() => import('./pages/MyTasks'))
@@ -36,6 +37,7 @@ export default function App() {
             <Route path="projects/:projectId" element={<ProjectDetail />} />
             <Route path="tasks/:taskId" element={<TaskDetail />} />
             <Route path="my-tasks" element={<MyTasks />} />
+            <Route path="account" element={<Account />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Route>

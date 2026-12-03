@@ -72,6 +72,16 @@ class UserOut(BaseModel):
     created_at: datetime
 
 
+class AuditEventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    event: str
+    ip: str | None
+    user_agent: str | None
+    created_at: datetime
+
+
 class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
