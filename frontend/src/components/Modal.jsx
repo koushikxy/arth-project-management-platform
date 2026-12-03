@@ -6,14 +6,17 @@ export function Modal({ open, onClose, title, children, width = 'max-w-lg' }) {
 
   useEffect(() => {
     const dialog = ref.current
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      dialog.querySelector('input, textarea, select')?.focus()
+    }
     if (!open && dialog.open) dialog.close()
   }, [open])
 
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={() => !ref.current?.open && onClose()}
       onCancel={(e) => {
         e.preventDefault()
         onClose()

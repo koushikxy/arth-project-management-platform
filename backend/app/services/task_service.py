@@ -11,7 +11,7 @@ from app.core.exceptions import BusinessRuleError, NotFound
 from app.jobs import enqueue, notify_task_assigned
 from app.models import Attachment, Project, Task, TaskStatus, User
 from app.schemas.common import UserBrief
-from app.schemas.task import TaskCreate, TaskOut, TaskPermissions, today
+from app.schemas.task import TaskCreate, TaskOut, TaskPermissions, earliest_due_date, today
 from app.services.activity_service import record
 from app.services.events import project_changed
 from app.services.project_service import load_project
@@ -153,7 +153,7 @@ def update(db: Session, user: User, task_id: int, changes: dict) -> Task:
     task = load_task(db, user, task_id, "task:update")
     check_assignee(task.project, changes.get("assignee_id"))
     new_due = changes.get("due_date")
-    if new_due is not None and new_due != task.due_date and new_due < today():
+    if new_due is not None and new_due != task.due_date and new_due < earliest_due_date():
         raise BusinessRuleError("Due date can't be in the past")
 
     was_completed = task.status == TaskStatus.COMPLETED

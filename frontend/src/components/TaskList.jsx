@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { errorMessage } from '../api/client'
 import { tasksApi } from '../api/endpoints'
@@ -20,6 +21,11 @@ export function TaskList({ scope, showProject = false, emptyText, emptyAction })
     placeholderData: keepPreviousData,
   })
   const tasks = query.data?.data ?? []
+  const meta = query.data?.meta
+
+  useEffect(() => {
+    if (meta && meta.total > 0 && meta.page > meta.total_pages) list.setPage(meta.total_pages)
+  }, [meta, list])
 
   return (
     <>

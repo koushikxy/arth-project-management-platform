@@ -26,33 +26,49 @@ CLOSE_UNAUTHORIZED = 4401
 CLOSE_FORBIDDEN = 4403
 
 
-def check_access(token: str, project_id: int) -> int | None:
+def check_access(token: str, project_id: int) -> tuple[int | None, int | None]:
     try:
         user_id = decode_access_token(token)
     except jwt.PyJWTError:
-        return CLOSE_UNAUTHORIZED
+        return CLOSE_UNAUTHORIZED, None
     with SessionLocal() as db:
         user = db.get(User, user_id)
         if user is None:
-            return CLOSE_UNAUTHORIZED
+            return CLOSE_UNAUTHORIZED, None
         try:
             project = get_project(db, project_id)
         except NotFound:
-            return CLOSE_FORBIDDEN
-        return None if can(user, "project:view", project) else CLOSE_FORBIDDEN
+            return CLOSE_FORBIDDEN, None
+        if not can(user, "project:view", project):
+            return CLOSE_FORBIDDEN, None
+        return None, user.id
 
 
-async def forward_local(websocket: WebSocket, name: str, ready: str) -> None:
+def removes(message: str, user_id: int) -> bool:
+    event = json.loads(message)
+    return event.get("type") == "member.removed" and event.get("user_id") == user_id
+
+
+async def forward(websocket: WebSocket, message: str, user_id: int) -> None:
+    await websocket.send_text(message)
+    if removes(message, user_id):
+        await websocket.close(code=CLOSE_FORBIDDEN)
+        raise WebSocketDisconnect(CLOSE_FORBIDDEN)
+
+
+async def forward_local(websocket: WebSocket, name: str, ready: str, user_id: int) -> None:
     queue = hub.subscribe(name)
     try:
         await websocket.send_text(ready)
         while True:
-            await websocket.send_text(await queue.get())
+            await forward(websocket, await queue.get(), user_id)
     finally:
         hub.unsubscribe(name, queue)
 
 
-async def forward_redis(websocket: WebSocket, name: str, ready: str, url: str) -> None:
+async def forward_redis(
+    websocket: WebSocket, name: str, ready: str, user_id: int, url: str
+) -> None:
     redis = AsyncRedis.from_url(url, decode_responses=True)
     pubsub = redis.pubsub()
     await pubsub.subscribe(name)
@@ -60,7 +76,7 @@ async def forward_redis(websocket: WebSocket, name: str, ready: str, url: str) -
         await websocket.send_text(ready)
         async for message in pubsub.listen():
             if message["type"] == "message":
-                await websocket.send_text(message["data"])
+                await forward(websocket, message["data"], user_id)
     finally:
         await pubsub.unsubscribe(name)
         await redis.aclose()
@@ -82,7 +98,7 @@ async def project_events(websocket: WebSocket):
         await websocket.close(code=CLOSE_UNAUTHORIZED)
         return
 
-    refusal = await run_in_threadpool(check_access, token, project_id)
+    refusal, user_id = await run_in_threadpool(check_access, token, project_id)
     if refusal:
         await websocket.close(code=refusal)
         return
@@ -91,9 +107,9 @@ async def project_events(websocket: WebSocket):
     url = get_settings().redis_url
     name = channel(project_id)
     if url:
-        forward = forward_redis(websocket, name, ready, url)
+        stream = forward_redis(websocket, name, ready, user_id, url)
     else:
-        forward = forward_local(websocket, name, ready)
+        stream = forward_local(websocket, name, ready, user_id)
     try:
         async with anyio.create_task_group() as group:
 
@@ -102,7 +118,7 @@ async def project_events(websocket: WebSocket):
                     await work
                 group.cancel_scope.cancel()
 
-            group.start_soon(until_done, forward)
+            group.start_soon(until_done, stream)
             group.start_soon(until_done, wait_for_close(websocket))
     except Exception as error:
         logger.warning("Live updates stopped: %s", error)

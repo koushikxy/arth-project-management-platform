@@ -71,6 +71,14 @@ describe('Protected routes', () => {
     expect(screen.getByText('Secret dashboard')).toBeInTheDocument()
   })
 
+  it('offers a retry when the server cannot be reached', async () => {
+    const restore = vi.fn()
+    renderWith(routes, { auth: { status: 'offline', restore } })
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(restore).toHaveBeenCalled()
+    expect(screen.queryByText('Login page')).not.toBeInTheDocument()
+  })
+
   it('waits while the session is being restored', () => {
     renderWith(routes, { auth: { status: 'loading' } })
     expect(screen.getByText('Loading your workspace')).toBeInTheDocument()

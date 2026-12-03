@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { errorMessage } from '../api/client'
@@ -50,6 +50,13 @@ export default function Projects() {
   }
 
   const projects = query.data?.data ?? []
+  const meta = query.data?.meta
+  const lastPage = meta && meta.total > 0 && meta.page > meta.total_pages ? meta.total_pages : null
+
+  useEffect(() => {
+    if (lastPage)
+      setParams((p) => ({ ...Object.fromEntries(p), page: String(lastPage) }), { replace: true })
+  }, [lastPage, setParams])
 
   return (
     <>

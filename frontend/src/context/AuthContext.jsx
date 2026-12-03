@@ -21,16 +21,24 @@ export function AuthProvider({ children }) {
     queryClient.clear()
   }, [queryClient])
 
-  useEffect(() => {
-    onSessionExpired(clear)
-    if (!localStorage.getItem(SESSION_HINT)) return
+  const restore = useCallback(() => {
     refreshSession()
       .then((session) => {
         setUser(session.user)
         setStatus('authenticated')
       })
-      .catch(clear)
+      .catch((error) => (error.response?.status === 401 ? clear() : setStatus('offline')))
   }, [clear])
+
+  useEffect(() => {
+    onSessionExpired(clear)
+    if (localStorage.getItem(SESSION_HINT)) restore()
+  }, [clear, restore])
+
+  const retry = useCallback(() => {
+    setStatus('loading')
+    restore()
+  }, [restore])
 
   const login = useCallback(async (credentials) => {
     const { data } = await authApi.login(credentials)
@@ -48,6 +56,9 @@ export function AuthProvider({ children }) {
     }
   }, [clear])
 
-  const value = useMemo(() => ({ user, status, login, logout }), [user, status, login, logout])
+  const value = useMemo(
+    () => ({ user, status, login, logout, restore: retry }),
+    [user, status, login, logout, retry],
+  )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

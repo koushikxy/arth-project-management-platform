@@ -43,9 +43,9 @@ def rate_limited():
 
 def test_login_is_rate_limited(client, rate_limited):
     body = {"email": "someone@example.com", "password": "wrong-password"}
-    codes = [client.post("/api/auth/login", json=body).status_code for _ in range(11)]
-    assert codes[:10] == [401] * 10
-    assert codes[10] == 429
+    codes = [client.post("/api/auth/login", json=body).status_code for _ in range(21)]
+    assert codes[:20] == [401] * 20
+    assert codes[20] == 429
     last = client.post("/api/auth/login", json=body)
     assert last.json()["error"]["code"] == "RATE_LIMITED"
     assert last.headers["retry-after"] == "60"

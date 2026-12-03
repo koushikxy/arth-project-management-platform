@@ -48,9 +48,11 @@ api.interceptors.response.use(
     original._retried = true
     try {
       await refreshSession()
-    } catch {
-      setAccessToken(null)
-      onExpired()
+    } catch (refreshError) {
+      if (refreshError.response?.status === 401) {
+        setAccessToken(null)
+        onExpired()
+      }
       throw error
     }
     return api(original)

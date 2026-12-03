@@ -75,3 +75,19 @@ def test_garbage_first_message_is_refused(client, team):
 def test_missing_project_is_refused(client, team):
     owner, _, _ = team
     assert close_code(client, json.dumps({"token": token_of(owner), "project_id": 9999})) == 4403
+
+
+def test_removed_member_is_disconnected(client, team, make_user):
+    owner, _, pid = team
+    ravi = make_user("Ravi")
+    client.post(
+        f"/api/projects/{pid}/members", json={"email": ravi["email"]}, headers=owner["headers"]
+    )
+    with client.websocket_connect("/api/ws") as ws:
+        ws.send_text(json.dumps({"token": token_of(ravi), "project_id": pid}))
+        ws.receive_text()
+        client.delete(f"/api/projects/{pid}/members/{ravi['id']}", headers=owner["headers"])
+        assert json.loads(ws.receive_text())["type"] == "member.removed"
+        with pytest.raises(WebSocketDisconnect) as exc:
+            ws.receive_text()
+    assert exc.value.code == 4403

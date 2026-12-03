@@ -71,8 +71,13 @@ def test_assignee_must_be_member(client, team):
 
 
 def test_due_date_in_past_rejected(client, team):
-    r = create_task(client, team, due_date=(date.today() - timedelta(days=1)).isoformat())
+    r = create_task(client, team, due_date=(date.today() - timedelta(days=3)).isoformat())
     assert r.status_code == 422
+
+
+def test_yesterday_allowed_for_other_time_zones(client, team):
+    r = create_task(client, team, due_date=(date.today() - timedelta(days=1)).isoformat())
+    assert r.status_code == 201
 
 
 def test_invalid_priority_rejected(client, team):

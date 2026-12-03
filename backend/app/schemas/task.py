@@ -1,4 +1,4 @@
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
@@ -28,6 +28,10 @@ def today() -> date:
     return datetime.now(UTC).date()
 
 
+def earliest_due_date() -> date:
+    return today() - timedelta(days=1)
+
+
 class TaskBase(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -47,7 +51,7 @@ class TaskCreate(TaskBase):
     @field_validator("due_date")
     @classmethod
     def not_in_past(cls, value: date | None) -> date | None:
-        if value is not None and value < today():
+        if value is not None and value < earliest_due_date():
             raise ValueError("Due date can't be in the past")
         return value
 

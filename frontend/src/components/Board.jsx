@@ -9,6 +9,7 @@ import {
 } from '@dnd-kit/core'
 import { CSS } from '@dnd-kit/utilities'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { errorMessage } from '../api/client'
@@ -21,11 +22,36 @@ import { Avatar, ErrorState, Skeleton } from './ui'
 
 const BOARD_LIMIT = 100
 
-function Card({ task }) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-    id: task.id,
-    disabled: !task.permissions.update,
-  })
+const MOVE_KEYS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
+
+function jumpBetweenColumns(event, { context }) {
+  const step = MOVE_KEYS[event.code]
+  const { collisionRect, droppableRects } = context
+  if (!step || !collisionRect) return undefined
+  event.preventDefault()
+  const columns = STATUSES.map((s) => droppableRects.get(s.value)).filter(Boolean)
+  const x = collisionRect.left + collisionRect.width / 2
+  const y = collisionRect.top + collisionRect.height / 2
+  const current = Math.max(
+    0,
+    columns.findIndex((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom),
+  )
+  const target = columns[Math.min(columns.length - 1, Math.max(0, current + step))]
+  return { x: target.left + (target.width - collisionRect.width) / 2, y: target.top + 40 }
+}
+
+function Card({ task, refocusRef }) {
+  const handle = useRef(null)
+  useEffect(() => {
+    if (refocusRef.current !== task.id) return
+    refocusRef.current = null
+    handle.current?.focus()
+  }, [refocusRef, task.id, task.status])
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, isDragging } =
+    useDraggable({
+      id: task.id,
+      disabled: !task.permissions.update,
+    })
   return (
     <li
       ref={setNodeRef}
@@ -44,6 +70,10 @@ function Card({ task }) {
             type="button"
             className="-m-1 touch-none rounded p-1 text-stone-400 hover:bg-subtle hover:text-ink"
             aria-label={`Move ${task.title}`}
+            ref={(node) => {
+              handle.current = node
+              setActivatorNodeRef(node)
+            }}
             {...attributes}
             {...listeners}
           >
@@ -77,7 +107,7 @@ function Card({ task }) {
   )
 }
 
-function Column({ status, tasks }) {
+function Column({ status, tasks, refocusRef }) {
   const { setNodeRef, isOver } = useDroppable({ id: status.value })
   return (
     <section
@@ -95,7 +125,7 @@ function Column({ status, tasks }) {
       </h3>
       <ul className="flex flex-col gap-2">
         {tasks.map((t) => (
-          <Card key={t.id} task={t} />
+          <Card key={t.id} task={t} refocusRef={refocusRef} />
         ))}
       </ul>
       {tasks.length === 0 && <p className="px-1 py-4 text-sm text-muted">Nothing here</p>}
@@ -113,9 +143,10 @@ export function Board({ projectId }) {
   })
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor),
+    useSensor(KeyboardSensor, { coordinateGetter: jumpBetweenColumns }),
   )
 
+  const refocusRef = useRef(null)
   const move = useMutation({
     mutationFn: ({ id, status }) => tasksApi.update(id, { status }),
     onMutate: async ({ id, status }) => {
@@ -127,8 +158,9 @@ export function Board({ projectId }) {
       }))
       return { previous }
     },
-    onError: (error, _, context) => {
+    onError: (error, variables, context) => {
       queryClient.setQueryData(queryKey, context.previous)
+      refocusRef.current = variables.id
       toast.error(explain(error))
     },
     onSettled: invalidate,
@@ -150,7 +182,9 @@ export function Board({ projectId }) {
   const tasks = query.data.data
   const onDragEnd = ({ active, over }) => {
     const task = tasks.find((t) => t.id === active.id)
-    if (over && task && task.status !== over.id) move.mutate({ id: task.id, status: over.id })
+    if (!over || !task || task.status === over.id) return
+    refocusRef.current = task.id
+    move.mutate({ id: task.id, status: over.id })
   }
 
   return (
@@ -160,13 +194,19 @@ export function Board({ projectId }) {
         onDragEnd={onDragEnd}
         accessibility={{
           screenReaderInstructions: {
-            draggable: 'Press space to pick up the task, arrow keys to move it, space to drop.',
+            draggable:
+              'Press space to pick up the task, arrow keys to move it to another column, space to drop.',
           },
         }}
       >
         <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-3">
           {STATUSES.map((s) => (
-            <Column key={s.value} status={s} tasks={tasks.filter((t) => t.status === s.value)} />
+            <Column
+              key={s.value}
+              status={s}
+              tasks={tasks.filter((t) => t.status === s.value)}
+              refocusRef={refocusRef}
+            />
           ))}
         </div>
       </DndContext>

@@ -45,7 +45,7 @@ def token_response(response: Response, user: User, access: str, refresh: str) ->
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=Envelope[UserOut])
-@limiter.limit("5/minute")
+@limiter.limit("10/minute")
 def register(request: Request, data: RegisterIn, db: DB):
     user = auth_service.register(db, data)
     audit_service.record(request, "account.created", user.id)
@@ -53,7 +53,7 @@ def register(request: Request, data: RegisterIn, db: DB):
 
 
 @router.post("/login", response_model=Envelope[TokenOut])
-@limiter.limit("10/minute")
+@limiter.limit("20/minute")
 def login(request: Request, data: LoginIn, db: DB, response: Response):
     user = auth_service.authenticate(db, data, auditor(request))
     access, refresh = auth_service.issue_tokens(db, user)
@@ -61,7 +61,7 @@ def login(request: Request, data: LoginIn, db: DB, response: Response):
 
 
 @router.post("/refresh", response_model=Envelope[TokenOut], dependencies=[Depends(require_xhr)])
-@limiter.limit("30/minute")
+@limiter.limit("120/minute")
 def refresh(
     request: Request,
     db: DB,
