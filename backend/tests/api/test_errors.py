@@ -75,3 +75,9 @@ def test_success_shape(client, make_user):
     body = client.get("/api/auth/me", headers=user["headers"]).json()
     assert body["success"] is True
     assert set(body) == {"success", "message", "data"}
+
+
+def test_api_responses_are_not_cached(client, make_user):
+    user = make_user()
+    r = client.get("/api/auth/me", headers=user["headers"])
+    assert r.headers["cache-control"] == "no-store"

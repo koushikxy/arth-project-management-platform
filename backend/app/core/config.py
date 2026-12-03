@@ -40,11 +40,14 @@ class Settings(BaseSettings):
         return value
 
     @model_validator(mode="after")
-    def check_secret(self):
-        if self.environment == "production" and (
-            self.secret_key == DEV_SECRET or len(self.secret_key) < 32
-        ):
+    def check_production(self):
+        if self.environment != "production":
+            return self
+        weak = self.secret_key == DEV_SECRET or "change-me" in self.secret_key
+        if weak or len(self.secret_key) < 32:
             raise ValueError("SECRET_KEY must be a random string of 32+ characters in production")
+        if not self.cookie_secure:
+            raise ValueError("COOKIE_SECURE must be true in production (serve the app over HTTPS)")
         return self
 
     @property

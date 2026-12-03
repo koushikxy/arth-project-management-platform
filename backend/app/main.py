@@ -52,6 +52,8 @@ def create_app() -> FastAPI:
                 "%s %s %s %.0fms", request.method, request.url.path, response.status_code, ms
             )
             response.headers["X-Request-ID"] = request_id
+            if request.url.path.startswith("/api/"):
+                response.headers.setdefault("Cache-Control", "no-store")
             return response
         finally:
             request_id_var.reset(token)
