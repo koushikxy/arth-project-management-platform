@@ -83,8 +83,20 @@ def rotate(db: Session, raw: str | None, audit) -> tuple[User, str, str]:
         raise Unauthorized("Session expired, please log in again")
     if as_utc(token.expires_at) <= datetime.now(UTC):
         raise Unauthorized("Session expired, please log in again")
-    token.revoked_at = datetime.now(UTC)
+    claimed = db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.id == token.id, RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=datetime.now(UTC))
+    )
+    if claimed.rowcount != 1:
+        db.rollback()
+        revoke_family(db, token.family_id)
+        audit("session.reuse_detected", token.user_id)
+        raise Unauthorized("Session expired, please log in again")
     user = db.get(User, token.user_id)
+    if user is None:
+        db.rollback()
+        raise Unauthorized("Session expired, please log in again")
     access, new_raw = issue_tokens(db, user, token.family_id)
     return user, access, new_raw
 

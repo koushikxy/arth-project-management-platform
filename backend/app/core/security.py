@@ -43,7 +43,10 @@ def decode_access_token(token: str) -> int:
     )
     if payload["type"] != "access":
         raise jwt.InvalidTokenError("Wrong token type")
-    return int(payload["sub"])
+    try:
+        return int(payload["sub"])
+    except (TypeError, ValueError):
+        raise jwt.InvalidTokenError("Bad subject") from None
 
 
 def new_refresh_token() -> str:

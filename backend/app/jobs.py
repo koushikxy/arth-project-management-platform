@@ -86,13 +86,17 @@ def send_due_reminders() -> int:
         ).all()
         for task in tasks:
             link = f"{get_settings().app_url}/tasks/{task.id}"
-            send_email(
-                task.assignee.email,
-                f"Due soon: {task.title}",
-                f"Hi {task.assignee.name},\n\n“{task.title}” in {task.project.name} "
-                f"is due on {task.due_date.isoformat()} and is not completed yet.\n\n"
-                f"Open it here: {link}\n",
-            )
+            try:
+                send_email(
+                    task.assignee.email,
+                    f"Due soon: {task.title}",
+                    f"Hi {task.assignee.name},\n\n“{task.title}” in {task.project.name} "
+                    f"is due on {task.due_date.isoformat()} and is not completed yet.\n\n"
+                    f"Open it here: {link}\n",
+                )
+            except Exception:
+                logger.exception("Reminder for task %s failed", task.id)
+                continue
             task.reminder_sent_at = datetime.now(UTC)
             db.commit()
         return len(tasks)

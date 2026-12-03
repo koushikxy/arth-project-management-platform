@@ -26,9 +26,14 @@
     },
     "task:update": {
       "rule": {
-        "any": [
-          "is_creator",
-          "is_assignee"
+        "all": [
+          "is_member",
+          {
+            "any": [
+              "is_creator",
+              "is_assignee"
+            ]
+          }
         ]
       },
       "message": "Only the task creator or assignee can edit this task"
@@ -62,9 +67,14 @@
     },
     "attachment:delete": {
       "rule": {
-        "any": [
-          "is_uploader",
-          "is_owner"
+        "all": [
+          "is_member",
+          {
+            "any": [
+              "is_uploader",
+              "is_owner"
+            ]
+          }
         ]
       },
       "message": "Only the person who uploaded a file or the project owner can delete it"

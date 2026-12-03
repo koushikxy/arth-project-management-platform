@@ -36,7 +36,8 @@ def path_for(key: str) -> Path:
 
 
 def clean_name(name: str | None) -> str:
-    base = Path(name or "").name.replace("\x00", "").strip()
+    base = (name or "").replace("\\", "/").split("/")[-1]
+    base = "".join(c for c in base if c.isprintable() and c not in '"<>|:*?;').strip()
     return base[:255] or "file"
 
 

@@ -80,7 +80,13 @@ def logout(
     refresh_token: Annotated[str | None, Cookie()] = None,
 ):
     auth_service.logout(db, refresh_token, auditor(request))
-    response.delete_cookie(COOKIE, path=COOKIE_PATH)
+    response.delete_cookie(
+        COOKIE,
+        path=COOKIE_PATH,
+        secure=get_settings().cookie_secure,
+        httponly=True,
+        samesite="strict",
+    )
     response.status_code = status.HTTP_204_NO_CONTENT
     return response
 

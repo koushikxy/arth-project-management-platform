@@ -9,7 +9,7 @@ from app.services import member_service, project_service
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
-ProjectId = Annotated[int, Path(ge=1)]
+ProjectId = Annotated[int, Path(ge=1, le=2147483647)]
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=Envelope[ProjectDetail])
@@ -66,7 +66,10 @@ def add_member(project_id: ProjectId, data: MemberIn, db: DB, user: CurrentUser)
 
 @router.delete("/{project_id}/members/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 def remove_member(
-    project_id: ProjectId, user_id: Annotated[int, Path(ge=1)], db: DB, user: CurrentUser
+    project_id: ProjectId,
+    user_id: Annotated[int, Path(ge=1, le=2147483647)],
+    db: DB,
+    user: CurrentUser,
 ):
     member_service.remove_member(db, user, project_id, user_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -13,7 +13,7 @@ def send_email(to: str, subject: str, body: str) -> None:
     message = EmailMessage()
     message["From"] = settings.mail_from
     message["To"] = to
-    message["Subject"] = subject
+    message["Subject"] = " ".join(subject.split())
     message.set_content(body)
 
     if not settings.smtp_host:

@@ -136,3 +136,22 @@ def test_deleting_project_removes_files(client, team):
 def test_missing_attachment(client, team):
     r = client.get("/api/attachments/9999/download", headers=team["owner"]["headers"])
     assert r.status_code == 404
+
+
+def test_removed_member_cannot_delete_their_file(client, team):
+    aid = upload(client, team, "member").json()["data"]["id"]
+    client.delete(
+        f"/api/projects/{team['pid']}/members/{team['member']['id']}",
+        headers=team["owner"]["headers"],
+    )
+    r = client.delete(f"/api/attachments/{aid}", headers=team["member"]["headers"])
+    assert r.status_code == 403
+
+
+def test_filename_is_cleaned():
+    from app.core.storage import clean_name
+
+    dirty = ".." + chr(92) + ".." + chr(92) + "bad;" + chr(34) + "name" + chr(13) + chr(10) + ".txt"
+    assert clean_name(dirty) == "badname.txt"
+    assert clean_name("../../etc/passwd") == "passwd"
+    assert clean_name("") == "file"

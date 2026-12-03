@@ -11,8 +11,8 @@ from app.services import attachment_service
 
 router = APIRouter(tags=["attachments"])
 
-TaskId = Annotated[int, Path(ge=1)]
-AttachmentId = Annotated[int, Path(ge=1)]
+TaskId = Annotated[int, Path(ge=1, le=2147483647)]
+AttachmentId = Annotated[int, Path(ge=1, le=2147483647)]
 
 
 @router.get("/tasks/{task_id}/attachments", response_model=Envelope[list[AttachmentOut]])
@@ -40,7 +40,11 @@ def download_attachment(attachment_id: AttachmentId, db: DB, user: CurrentUser):
         media_type=attachment.content_type,
         filename=attachment.filename,
         content_disposition_type="attachment",
-        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store"},
+        headers={
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+        },
     )
 
 

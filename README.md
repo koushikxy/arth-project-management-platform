@@ -294,7 +294,7 @@ Changing who can do what means editing `policies.json`, not the services. There 
 | Project update | `project:update` | user is the owner | 403 |
 | Project delete | `project:delete` | user is the owner | 403 |
 | Task creation | `task:create` | user is a member of the project | 403 |
-| Task update | `task:update` | user created the task, or is its assignee | 403 |
+| Task update | `task:update` | user is still a project member and created the task or is its assignee | 403 |
 | Task delete | `task:delete` | user is the project owner and the task is in Todo | 403 |
 | Task completion | `task:complete` | task has an assignee and all required fields are filled | 422 listing what is missing |
 
@@ -445,7 +445,7 @@ npm run dev                      # http://localhost:5173, proxies /api to :8000
 ## Tests and checks
 
 ```bash
-cd backend && pytest --cov=app          # 209 tests
+cd backend && pytest --cov=app          # 217 tests
 cd frontend && npm test                 # 10 tests
 ```
 
@@ -458,7 +458,7 @@ What is covered:
 - Integration (1): two users going through the whole flow from the guide, including every forbidden action.
 - Frontend (10): login form validation and server errors, route protection, the offline retry screen, and date and name helpers.
 
-Backend line coverage is 95%.
+Backend line coverage is 94%.
 
 Checks I ran by hand on the Docker build before submitting, with the scripts kept out of the repo because they need browsers installed:
 

@@ -18,7 +18,10 @@ def stats(db: DB, user: CurrentUser):
 
 @router.get("/projects/{project_id}/activity", response_model=Page[ActivityOut])
 def project_activity(
-    project_id: Annotated[int, Path(ge=1)], db: DB, user: CurrentUser, paging: Pagination
+    project_id: Annotated[int, Path(ge=1, le=2147483647)],
+    db: DB,
+    user: CurrentUser,
+    paging: Pagination,
 ):
     project_service.load_project(db, user, project_id, "project:view")
     items, total = activity_service.list_activity(db, project_id, paging.page, paging.limit)

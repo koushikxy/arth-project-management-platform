@@ -47,6 +47,19 @@ def patch(client, team, task_id, who, **fields):
     return client.patch(f"/api/tasks/{task_id}", json=fields, headers=team[who]["headers"])
 
 
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/tasks/99999999999999999999",
+        "/api/projects/3000000000",
+        "/api/tasks?assignee=9999999999",
+    ],
+)
+def test_ids_beyond_database_range_are_rejected(client, team, path):
+    r = client.get(path, headers=team["owner"]["headers"])
+    assert r.status_code == 422
+
+
 def test_member_creates_task(client, team, task):
     assert task["status"] == "todo"
     assert task["creator"]["id"] == team["member"]["id"]
@@ -290,3 +303,17 @@ def test_project_task_list(client, team, many):
     assert query(client, team, path=path)["meta"]["total"] == 5
     r = client.get(path, headers=team["outsider"]["headers"])
     assert r.status_code == 403
+
+
+def test_removed_member_cannot_edit_their_task(client, team, task):
+    removed = client.delete(
+        f"/api/projects/{team['pid']}/members/{team['member']['id']}",
+        headers=team["owner"]["headers"],
+    )
+    assert removed.status_code == 204
+    r = patch(client, team, task["id"], "member", title="Still mine")
+    assert r.status_code == 403
+
+
+def test_title_with_line_break_rejected(client, team):
+    assert create_task(client, team, title="First\nSecond").status_code == 422

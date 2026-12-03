@@ -46,7 +46,10 @@ def check_access(token: str, project_id: int) -> tuple[int | None, int | None]:
 
 def removes(message: str, user_id: int) -> bool:
     event = json.loads(message)
-    return event.get("type") == "member.removed" and event.get("user_id") == user_id
+    kind = event.get("type")
+    return kind == "project.deleted" or (
+        kind == "member.removed" and event.get("user_id") == user_id
+    )
 
 
 async def forward(websocket: WebSocket, message: str, user_id: int) -> None:

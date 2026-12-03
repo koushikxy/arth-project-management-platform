@@ -12,8 +12,8 @@ from app.services.task_service import TaskFilters
 
 router = APIRouter(tags=["tasks"])
 
-TaskId = Annotated[int, Path(ge=1)]
-ProjectId = Annotated[int, Path(ge=1)]
+TaskId = Annotated[int, Path(ge=1, le=2147483647)]
+ProjectId = Annotated[int, Path(ge=1, le=2147483647)]
 
 
 def task_filters(
@@ -21,7 +21,7 @@ def task_filters(
     search: Annotated[str | None, Query(max_length=100)] = None,
     status: TaskStatus | None = None,
     priority: TaskPriority | None = None,
-    assignee: Annotated[str | None, Query(pattern=r"^(me|[1-9][0-9]{0,9})$")] = None,
+    assignee: Annotated[str | None, Query(pattern=r"^(me|[1-9][0-9]{0,8})$")] = None,
     sort: SortField = "-created_at",
 ) -> TaskFilters:
     assignee_id = user.id if assignee == "me" else int(assignee) if assignee else None
@@ -43,7 +43,7 @@ def list_tasks(
     user: CurrentUser,
     filters: Filters,
     paging: Pagination,
-    project_id: Annotated[int | None, Query(ge=1)] = None,
+    project_id: Annotated[int | None, Query(ge=1, le=2147483647)] = None,
 ):
     scoped = replace(filters, project_id=project_id)
     items, total = task_service.list_tasks(db, user, scoped, paging.page, paging.limit)

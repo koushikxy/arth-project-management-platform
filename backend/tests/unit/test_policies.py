@@ -106,3 +106,8 @@ def test_bad_operator_fails_at_load():
 
 def test_no_role_based_checks():
     assert not any("role" in name or "admin" in name for name in CONDITIONS)
+
+
+def test_empty_rule_list_is_rejected():
+    with pytest.raises(ValueError):
+        PolicyEngine({"actions": {"x": {"rule": {"all": []}}}}, CONDITIONS)

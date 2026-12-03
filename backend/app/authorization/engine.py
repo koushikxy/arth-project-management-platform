@@ -34,7 +34,10 @@ class PolicyEngine:
             return
         if not isinstance(rule, dict) or len(rule) != 1 or next(iter(rule)) not in ("all", "any"):
             raise ValueError(f"Policy {action} has an invalid rule: {rule}")
-        for item in next(iter(rule.values())):
+        items = next(iter(rule.values()))
+        if not isinstance(items, list) or not items:
+            raise ValueError(f"Policy {action} has an empty rule list")
+        for item in items:
             self._check(action, item)
 
     def _evaluate(self, rule, user, resource) -> Decision:

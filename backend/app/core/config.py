@@ -41,7 +41,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def check_production(self):
-        if self.environment != "production":
+        if self.environment.strip().lower() != "production":
             return self
         weak = self.secret_key == DEV_SECRET or "change-me" in self.secret_key
         if weak or len(self.secret_key) < 32:

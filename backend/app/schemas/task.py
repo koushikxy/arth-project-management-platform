@@ -6,9 +6,14 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_vali
 from app.models import TaskPriority, TaskStatus
 from app.schemas.common import UserBrief
 
-Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=200)]
+Title = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True, min_length=3, max_length=200, pattern=r"^[^\x00-\x1f\x7f]+$"
+    ),
+]
 Description = Annotated[str | None, Field(default=None, max_length=5000)]
-AssigneeId = Annotated[int | None, Field(default=None, ge=1)]
+AssigneeId = Annotated[int | None, Field(default=None, ge=1, le=2147483647)]
 
 SortField = Literal[
     "created_at",
