@@ -12,6 +12,7 @@ import { ProjectForm } from '../components/ProjectForm'
 import { TaskForm } from '../components/TaskForm'
 import { TaskList } from '../components/TaskList'
 import { Button, ErrorState, PageHeader, Skeleton } from '../components/ui'
+import { useProjectEvents } from '../hooks/useProjectEvents'
 import { useInvalidateTasks } from '../hooks/useTaskMutations'
 
 const TABS = [
@@ -64,6 +65,7 @@ export default function ProjectDetail() {
   const [dialog, setDialog] = useState(null)
 
   const query = useQuery({ queryKey: ['project', id], queryFn: () => projectsApi.get(id) })
+  const live = useProjectEvents(query.isSuccess ? id : null)
   const project = query.data?.data
 
   const createTask = useMutation({
@@ -161,6 +163,15 @@ export default function ProjectDetail() {
       <p className="-mt-3 mb-6 text-sm text-muted">
         Owner {project.owner.name} · <span className="font-mono">{counts.completed}</span> of{' '}
         <span className="font-mono">{total}</span> tasks completed
+        {live && (
+          <span
+            className="ml-3 inline-flex items-center gap-1.5 text-done"
+            title="Changes by teammates show up here without a refresh"
+          >
+            <span className="size-1.5 rounded-full bg-done" aria-hidden />
+            Live
+          </span>
+        )}
       </p>
 
       <Tabs

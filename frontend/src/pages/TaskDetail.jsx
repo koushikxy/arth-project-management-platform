@@ -9,6 +9,7 @@ import { ConfirmDialog, Modal } from '../components/Modal'
 import { StatusSelect } from '../components/StatusSelect'
 import { TaskForm } from '../components/TaskForm'
 import { Avatar, Button, ErrorState, PageHeader, Skeleton } from '../components/ui'
+import { useProjectEvents } from '../hooks/useProjectEvents'
 import { useDeleteTask, useInvalidateTasks } from '../hooks/useTaskMutations'
 import { dateTime, longDate } from '../utils/format'
 
@@ -40,6 +41,7 @@ export default function TaskDetail() {
 
   const query = useQuery({ queryKey: ['task', id], queryFn: () => tasksApi.get(id) })
   const task = query.data?.data
+  useProjectEvents(task?.project_id)
   const project = useQuery({
     queryKey: ['project', task?.project_id],
     queryFn: () => projectsApi.get(task.project_id),

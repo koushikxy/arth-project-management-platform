@@ -40,7 +40,7 @@ def add_member(db: Session, user: User, project_id: int, data: MemberIn) -> Memb
     except IntegrityError:
         db.rollback()
         raise Conflict("This user is already a member") from None
-    project_changed(project, (target.id,))
+    project_changed(project, (target.id,), "member.added", user_id=target.id, actor_id=user.id)
     enqueue(notify_member_added, project.id, target.id, user.id)
     return MemberOut(
         user=UserBrief.model_validate(target), joined_at=membership.joined_at, is_owner=False
@@ -66,4 +66,4 @@ def remove_member(db: Session, user: User, project_id: int, member_id: int) -> N
     record(db, project.id, user, "member.removed", name=membership.user.name)
     project.members.remove(membership)
     db.commit()
-    project_changed(project, (member_id,))
+    project_changed(project, (member_id,), "member.removed", user_id=member_id, actor_id=user.id)

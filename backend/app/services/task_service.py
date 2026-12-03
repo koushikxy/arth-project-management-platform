@@ -142,7 +142,7 @@ def create(db: Session, user: User, project_id: int, data: TaskCreate) -> Task:
     db.flush()
     record(db, project.id, user, "task.created", task.id, title=task.title)
     db.commit()
-    project_changed(project)
+    project_changed(project, event="task.created", task_id=task.id, actor_id=user.id)
     if task.assignee_id:
         enqueue(notify_task_assigned, task.id, user.id)
     return get_task(db, task.id)
@@ -173,7 +173,7 @@ def update(db: Session, user: User, task_id: int, changes: dict) -> Task:
         task.reminder_sent_at = None
     log_changes(db, user, task, before)
     db.commit()
-    project_changed(task.project)
+    project_changed(task.project, event="task.updated", task_id=task.id, actor_id=user.id)
     if task.assignee_id and task.assignee_id != before.get("assignee_id", task.assignee_id):
         enqueue(notify_task_assigned, task.id, user.id)
     return get_task(db, task.id)
@@ -216,4 +216,4 @@ def delete(db: Session, user: User, task_id: int) -> None:
     project = task.project
     db.delete(task)
     db.commit()
-    project_changed(project)
+    project_changed(project, event="task.deleted", task_id=task_id, actor_id=user.id)
