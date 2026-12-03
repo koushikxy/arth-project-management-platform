@@ -7,6 +7,7 @@ import AppLayout from './layouts/AppLayout'
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Login = lazy(() => import('./pages/Login'))
 const NotFound = lazy(() => import('./pages/NotFound'))
+const Projects = lazy(() => import('./pages/Projects'))
 const Register = lazy(() => import('./pages/Register'))
 
 function PageLoader() {
@@ -28,6 +29,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route element={<AppLayout />}>
             <Route index element={<Dashboard />} />
+            <Route path="projects" element={<Projects />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Route>
