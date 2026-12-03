@@ -52,11 +52,13 @@ export function ActivityList({ projectId }) {
 
   return (
     <div className="max-w-2xl">
-      <ol className="space-y-4">
+      <ol className="relative space-y-5 before:absolute before:top-3 before:bottom-3 before:left-3.5 before:w-px before:bg-line">
         {items.map((item) => (
-          <li key={item.id} className="flex gap-3">
-            <Avatar user={item.actor ?? { name: '?' }} />
-            <p className="min-w-0 flex-1 text-sm [overflow-wrap:anywhere]">
+          <li key={item.id} className="relative flex gap-3">
+            <span className="rounded-full ring-4 ring-bg">
+              <Avatar user={item.actor ?? { name: '?' }} />
+            </span>
+            <p className="min-w-0 flex-1 pt-0.5 text-[13.5px] [overflow-wrap:anywhere]">
               <span className="font-medium">{item.actor?.name ?? 'Someone'}</span>{' '}
               {item.task_id ? (
                 <Link to={`/tasks/${item.task_id}`} className="hover:underline">

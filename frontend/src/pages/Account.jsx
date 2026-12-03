@@ -37,7 +37,7 @@ export default function Account() {
   return (
     <div className="max-w-3xl">
       <PageHeader title="Account" />
-      <section className="flex items-center gap-4 rounded-lg border border-line bg-surface p-5">
+      <section className="flex items-center gap-4 rounded-xl border border-line bg-surface p-5 shadow-xs">
         <Avatar user={user} size="size-12" />
         <div className="min-w-0">
           <p className="truncate text-lg font-semibold">{user?.name}</p>
@@ -47,7 +47,7 @@ export default function Account() {
       </section>
 
       <section className="mt-8">
-        <h2 className="font-semibold">Security activity</h2>
+        <h2 className="text-[15px] font-semibold">Security activity</h2>
         <p className="mb-3 text-sm text-muted">
           Sign-ins and sign-outs on your account. If you see something you don’t recognise, change
           devices and sign in again.
@@ -58,7 +58,7 @@ export default function Account() {
         )}
         {query.isSuccess && events.length === 0 && <EmptyState title="Nothing recorded yet" />}
         {events.length > 0 && (
-          <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
+          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface shadow-xs">
             {events.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                 <span

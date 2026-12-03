@@ -16,7 +16,7 @@ import { errorMessage } from '../api/client'
 import { tasksApi } from '../api/endpoints'
 import { explain, useInvalidateTasks } from '../hooks/useTaskMutations'
 import { STATUSES } from '../utils/format'
-import { DueDate, PriorityTag } from './Badges'
+import { DueDate, PriorityTag, StatusIcon } from './Badges'
 import { StatusSelect } from './StatusSelect'
 import { Avatar, ErrorState, Skeleton } from './ui'
 
@@ -56,19 +56,22 @@ function Card({ task, refocusRef }) {
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform) }}
-      className={`rounded-md border border-line bg-surface p-3 ${isDragging ? 'relative z-10 shadow-lg' : ''}`}
+      className={`rounded-lg bg-surface p-3 shadow-[0_1px_1px_rgb(9_30_66/0.2),0_0_1px_rgb(9_30_66/0.3)] transition-[background-color,box-shadow] hover:bg-zinc-50 ${isDragging ? 'relative z-10 shadow-lg' : ''}`}
     >
       <div className="flex items-start gap-2">
-        <Link
-          to={`/tasks/${task.id}`}
-          className="min-w-0 flex-1 py-0.5 text-sm font-medium [overflow-wrap:anywhere] hover:underline"
-        >
-          {task.title}
-        </Link>
+        <div className="min-w-0 flex-1">
+          <span className="font-mono text-[11px] text-muted">#{task.id}</span>
+          <Link
+            to={`/tasks/${task.id}`}
+            className={`block py-0.5 text-[13.5px] leading-5 font-medium [overflow-wrap:anywhere] hover:underline ${task.status === 'completed' ? 'text-muted' : ''}`}
+          >
+            {task.title}
+          </Link>
+        </div>
         {task.permissions.update && (
           <button
             type="button"
-            className="-m-1 touch-none rounded p-1 text-stone-400 hover:bg-subtle hover:text-ink"
+            className="-m-1 touch-none rounded-md p-1 text-zinc-400 hover:bg-subtle hover:text-ink"
             aria-label={`Move ${task.title}`}
             ref={(node) => {
               handle.current = node
@@ -87,7 +90,12 @@ function Card({ task, refocusRef }) {
           </button>
         )}
       </div>
-      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+      {task.description && (
+        <p className="mt-0.5 line-clamp-2 text-xs leading-[18px] text-muted [overflow-wrap:anywhere]">
+          {task.description}
+        </p>
+      )}
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <PriorityTag priority={task.priority} />
         <DueDate value={task.due_date} overdue={task.is_overdue} />
         <span className="ml-auto">
@@ -113,22 +121,26 @@ function Column({ status, tasks, refocusRef }) {
     <section
       ref={setNodeRef}
       aria-labelledby={`col-${status.value}`}
-      className={`flex min-h-48 flex-col rounded-lg border p-2.5 ${isOver ? 'border-accent bg-accent-soft' : 'border-line bg-subtle'}`}
+      className={`flex min-h-48 flex-col rounded-xl border p-2 ${isOver ? 'border-accent bg-accent-soft' : 'border-transparent bg-subtle'}`}
     >
       <h3
         id={`col-${status.value}`}
-        className="mb-2.5 flex items-center gap-2 px-1 text-sm font-medium"
+        className="mb-2 flex items-center gap-2 px-1.5 pt-1 text-xs font-semibold tracking-wide text-muted uppercase"
       >
-        <span className={`size-2 rounded-full ${status.color}`} aria-hidden />
+        <StatusIcon status={status.value} />
         {status.label}
-        <span className="font-mono text-xs text-muted">{tasks.length}</span>
+        <span className="font-mono text-xs font-normal text-muted">{tasks.length}</span>
       </h3>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-1.5">
         {tasks.map((t) => (
           <Card key={t.id} task={t} refocusRef={refocusRef} />
         ))}
       </ul>
-      {tasks.length === 0 && <p className="px-1 py-4 text-sm text-muted">Nothing here</p>}
+      {tasks.length === 0 && (
+        <p className="mx-0.5 rounded-lg border border-dashed border-line-strong px-3 py-6 text-center text-[13px] text-muted">
+          Nothing here
+        </p>
+      )}
     </section>
   )
 }

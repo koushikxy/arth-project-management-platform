@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Activity, Columns3, List, Plus, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
@@ -11,15 +12,15 @@ import { ConfirmDialog, Modal } from '../components/Modal'
 import { ProjectForm } from '../components/ProjectForm'
 import { TaskForm } from '../components/TaskForm'
 import { TaskList } from '../components/TaskList'
-import { Button, ErrorState, PageHeader, Skeleton } from '../components/ui'
+import { Avatar, Button, ErrorState, PageHeader, Skeleton } from '../components/ui'
 import { useProjectEvents } from '../hooks/useProjectEvents'
 import { useInvalidateTasks } from '../hooks/useTaskMutations'
 
 const TABS = [
-  { id: 'board', label: 'Board' },
-  { id: 'list', label: 'List' },
-  { id: 'members', label: 'Members' },
-  { id: 'activity', label: 'Activity' },
+  { id: 'board', label: 'Board', icon: Columns3 },
+  { id: 'list', label: 'List', icon: List },
+  { id: 'members', label: 'Members', icon: Users },
+  { id: 'activity', label: 'Activity', icon: Activity },
 ]
 
 function Tabs({ current, onChange, counts }) {
@@ -38,15 +39,16 @@ function Tabs({ current, onChange, counts }) {
           aria-selected={current === tab.id}
           aria-controls={`panel-${tab.id}`}
           onClick={() => onChange(tab.id)}
-          className={`-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-medium ${
+          className={`-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2 text-[13px] font-medium ${
             current === tab.id
-              ? 'border-accent text-ink'
+              ? 'border-ink text-ink'
               : 'border-transparent text-muted hover:text-ink'
           }`}
         >
+          <tab.icon className="size-4" aria-hidden />
           {tab.label}
           {counts[tab.id] !== undefined && (
-            <span className="ml-1.5 font-mono text-xs text-muted">{counts[tab.id]}</span>
+            <span className="font-mono text-xs text-muted">{counts[tab.id]}</span>
           )}
         </button>
       ))}
@@ -145,34 +147,66 @@ export default function ProjectDetail() {
               </Button>
             )}
             {project.permissions.delete && (
-              <Button variant="secondary" onClick={() => setDialog('delete')}>
+              <Button variant="dangerOutline" onClick={() => setDialog('delete')}>
                 Delete
               </Button>
             )}
-            <Button onClick={() => setDialog('task')}>New task</Button>
+            <Button onClick={() => setDialog('task')}>
+              <Plus className="size-4" aria-hidden />
+              New task
+            </Button>
           </>
         }
       >
-        <nav aria-label="Breadcrumb" className="mb-1 text-sm text-muted">
-          <Link to="/projects" className="hover:underline">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-1 flex items-center gap-1.5 text-[13px] text-muted"
+        >
+          <Link to="/projects" className="hover:text-ink hover:underline">
             Projects
           </Link>
+          <span aria-hidden>/</span>
+          <span className="truncate text-ink">{project.name}</span>
         </nav>
       </PageHeader>
 
-      <p className="-mt-3 mb-6 text-sm text-muted">
-        Owner {project.owner.name} · <span className="font-mono">{counts.completed}</span> of{' '}
-        <span className="font-mono">{total}</span> tasks completed
+      <div className="-mt-3 mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted">
+        <span className="inline-flex items-center gap-2">
+          <Avatar user={project.owner} size="size-5" />
+          Owner {project.owner.name}
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span
+            className="h-1.5 w-28 overflow-hidden rounded-full bg-zinc-200"
+            role="progressbar"
+            aria-label="Tasks completed"
+            aria-valuenow={total ? Math.round((counts.completed / total) * 100) : 0}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <span
+              className="block h-full rounded-full bg-done"
+              style={{ width: `${total ? (counts.completed / total) * 100 : 0}%` }}
+            />
+          </span>
+          <span>
+            <span className="font-mono">{counts.completed}</span> of{' '}
+            <span className="font-mono">{total}</span> done
+          </span>
+        </span>
         {live && (
           <span
-            className="ml-3 inline-flex items-center gap-1.5 text-done"
+            className="inline-flex items-center gap-1.5 font-medium text-done"
             title="Changes by teammates show up here without a refresh"
           >
-            <span className="size-1.5 rounded-full bg-done" aria-hidden />
+            <span className="relative flex size-1.5">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-done opacity-60" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-done" />
+            </span>
             Live
           </span>
         )}
-      </p>
+      </div>
 
       <Tabs
         current={tab}

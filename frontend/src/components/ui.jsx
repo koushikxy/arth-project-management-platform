@@ -2,17 +2,18 @@ import { forwardRef, useId } from 'react'
 import { initials } from '../utils/format'
 
 const variants = {
-  primary: 'bg-accent text-white hover:bg-accent-hover',
-  secondary: 'border border-line-strong bg-surface text-ink hover:bg-subtle',
+  primary: 'bg-primary text-white shadow-xs hover:bg-primary-hover',
+  secondary: 'border border-line bg-surface text-ink shadow-xs hover:bg-subtle',
   ghost: 'text-muted hover:bg-subtle hover:text-ink',
   danger: 'bg-danger text-white hover:bg-red-800',
+  dangerOutline: 'border border-line bg-surface text-danger shadow-xs hover:bg-danger-soft',
 }
 
 export function Button({ variant = 'primary', loading, className = '', children, ...props }) {
   return (
     <button
       type="button"
-      className={`inline-flex min-h-9 items-center justify-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`}
+      className={`inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`}
       disabled={loading || props.disabled}
       aria-busy={loading || undefined}
       {...props}
@@ -36,7 +37,7 @@ export function Spinner({ className = 'size-5', label }) {
 }
 
 const inputClass =
-  'block w-full rounded-md border bg-surface px-3 py-2 text-[15px] text-ink placeholder:text-stone-400 aria-invalid:border-danger disabled:bg-subtle'
+  'block w-full rounded-lg border bg-surface px-3 py-2 text-[15px] text-ink shadow-xs placeholder:text-zinc-400 focus:border-accent aria-invalid:border-danger disabled:bg-subtle'
 
 export const Field = forwardRef(function Field(
   { label, error, hint, as = 'input', className = '', children, ...props },
@@ -53,7 +54,7 @@ export const Field = forwardRef(function Field(
       <Tag
         id={id}
         ref={ref}
-        className={`${inputClass} ${error ? 'border-danger' : 'border-line-strong'}`}
+        className={`${inputClass} ${error ? 'border-danger' : 'border-line'}`}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         {...props}
@@ -75,12 +76,30 @@ export const Field = forwardRef(function Field(
   )
 })
 
+const AVATAR_COLORS = [
+  'bg-indigo-600',
+  'bg-sky-700',
+  'bg-emerald-700',
+  'bg-amber-700',
+  'bg-rose-700',
+  'bg-violet-700',
+  'bg-teal-700',
+  'bg-fuchsia-700',
+]
+
+function avatarColor(user) {
+  const key = String(user.id ?? user.email ?? user.name)
+  let hash = 0
+  for (const ch of key) hash = (hash * 31 + ch.charCodeAt(0)) | 0
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length]
+}
+
 export function Avatar({ user, size = 'size-7' }) {
   if (!user) return null
   return (
     <span
       title={user.name}
-      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-stone-200 font-mono text-[11px] font-medium text-stone-700 ${size}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white ${avatarColor(user)} ${size}`}
     >
       {initials(user.name)}
     </span>
@@ -88,12 +107,12 @@ export function Avatar({ user, size = 'size-7' }) {
 }
 
 export function Skeleton({ className = '' }) {
-  return <div className={`animate-pulse rounded-md bg-stone-200/70 ${className}`} aria-hidden />
+  return <div className={`animate-pulse rounded-lg bg-zinc-200/70 ${className}`} aria-hidden />
 }
 
 export function EmptyState({ title, text, action }) {
   return (
-    <div className="rounded-lg border border-dashed border-line-strong px-6 py-12 text-center">
+    <div className="rounded-xl border border-dashed border-line-strong bg-surface px-6 py-12 text-center">
       <p className="font-medium">{title}</p>
       {text && <p className="mx-auto mt-1 max-w-sm text-sm text-muted">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
@@ -119,11 +138,11 @@ export function PageHeader({ title, description, actions, children }) {
     <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
         {children}
-        <h1 className="text-2xl font-semibold tracking-tight text-balance [overflow-wrap:anywhere]">
+        <h1 className="text-[22px] leading-8 font-semibold tracking-tight text-balance [overflow-wrap:anywhere]">
           {title}
         </h1>
         {description && (
-          <p className="mt-1 max-w-2xl text-muted [overflow-wrap:anywhere]">{description}</p>
+          <p className="mt-0.5 max-w-2xl text-muted [overflow-wrap:anywhere]">{description}</p>
         )}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}

@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Plus, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
@@ -63,10 +64,19 @@ export default function Projects() {
       <PageHeader
         title="Projects"
         description="Projects you own or were added to."
-        actions={<Button onClick={() => update({ new: '1' })}>New project</Button>}
+        actions={
+          <Button onClick={() => update({ new: '1' })}>
+            <Plus className="size-4" aria-hidden />
+            New project
+          </Button>
+        }
       />
 
-      <div className="mb-5 max-w-sm">
+      <div className="relative mb-5 max-w-sm">
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400"
+          aria-hidden
+        />
         <label htmlFor="project-search" className="sr-only">
           Search projects
         </label>
@@ -76,7 +86,7 @@ export default function Projects() {
           value={search}
           onChange={(e) => onSearch(e.target.value)}
           placeholder="Search by name or description"
-          className="w-full rounded-md border border-line-strong bg-surface px-3 py-2"
+          className="h-9 w-full rounded-lg border border-line bg-surface pr-3 pl-9 text-[15px] shadow-xs focus:border-accent sm:text-[13px]"
         />
       </div>
 
@@ -87,7 +97,7 @@ export default function Projects() {
       {query.isPending ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-[168px]" />
+            <Skeleton key={i} className="h-[178px]" />
           ))}
         </div>
       ) : projects.length === 0 && !query.isError ? (

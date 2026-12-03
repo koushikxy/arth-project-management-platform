@@ -1,4 +1,14 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
+import {
+  CalendarDays,
+  CircleCheckBig,
+  CircleDot,
+  Clock,
+  History,
+  Signal,
+  UserRound,
+  UserRoundPen,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -12,13 +22,16 @@ import { TaskForm } from '../components/TaskForm'
 import { Avatar, Button, ErrorState, PageHeader, Skeleton } from '../components/ui'
 import { useProjectEvents } from '../hooks/useProjectEvents'
 import { useDeleteTask, useInvalidateTasks } from '../hooks/useTaskMutations'
-import { dateTime, longDate } from '../utils/format'
+import { dateTime, longDate, projectColor } from '../utils/format'
 
-function Row({ label, children }) {
+function Row({ label, icon: Icon, children }) {
   return (
-    <div className="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-3 py-2.5">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="min-w-0">{children}</dd>
+    <div className="grid min-h-11 grid-cols-[112px_minmax(0,1fr)] items-center gap-3 py-1.5">
+      <dt className="flex items-center gap-2 text-[13px] text-muted">
+        <Icon className="size-4 shrink-0 text-zinc-400" aria-hidden />
+        {label}
+      </dt>
+      <dd className="min-w-0 text-[13px]">{children}</dd>
     </div>
   )
 }
@@ -27,7 +40,7 @@ function Person({ user, empty }) {
   if (!user) return <span className="text-muted">{empty}</span>
   return (
     <span className="flex items-center gap-2">
-      <Avatar user={user} />
+      <Avatar user={user} size="size-6" />
       <span className="truncate">{user.name}</span>
     </span>
   )
@@ -63,7 +76,7 @@ export default function TaskDetail() {
     return (
       <>
         <Skeleton className="mb-3 h-8 w-80 max-w-full" />
-        <Skeleton className="h-80 max-w-3xl" />
+        <Skeleton className="h-80" />
       </>
     )
   }
@@ -91,7 +104,7 @@ export default function TaskDetail() {
       : 'Only the project owner can delete tasks.'
 
   return (
-    <div className="max-w-3xl">
+    <div>
       <PageHeader
         title={task.title}
         actions={
@@ -102,75 +115,87 @@ export default function TaskDetail() {
               </Button>
             )}
             {task.permissions.delete && (
-              <Button variant="secondary" onClick={() => setDialog('delete')}>
+              <Button variant="dangerOutline" onClick={() => setDialog('delete')}>
                 Delete
               </Button>
             )}
           </>
         }
       >
-        <nav aria-label="Breadcrumb" className="mb-1 text-sm text-muted">
-          <Link to={`/projects/${task.project_id}`} className="hover:underline">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-1 flex items-center gap-1.5 text-[13px] text-muted"
+        >
+          <span className={`size-2.5 rounded-[3px] ${projectColor(task.project_id)}`} aria-hidden />
+          <Link to={`/projects/${task.project_id}`} className="hover:text-ink hover:underline">
             {task.project_name}
           </Link>
+          <span aria-hidden>/</span>
+          <span className="font-mono text-xs">#{task.id}</span>
         </nav>
       </PageHeader>
 
-      <div className="rounded-lg border border-line bg-surface px-5 py-2">
-        <dl className="divide-y divide-line">
-          <Row label="Status">
-            <StatusSelect task={task} />
-          </Row>
-          <Row label="Priority">
-            <PriorityTag priority={task.priority} />
-          </Row>
-          <Row label="Due date">
-            {task.due_date ? (
-              <span className="flex flex-wrap items-center gap-2">
-                {longDate(`${task.due_date}T00:00`)}
-                {task.is_overdue && <DueDate value={task.due_date} overdue />}
-              </span>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10">
+        <div className="min-w-0">
+          <section>
+            <h2 className="mb-2 text-[13px] font-semibold text-muted">Description</h2>
+            {task.description ? (
+              <p className="text-[15px] leading-7 whitespace-pre-wrap [overflow-wrap:anywhere]">
+                {task.description}
+              </p>
             ) : (
-              <span className="text-muted">No due date</span>
+              <p className="text-muted">No description yet. Add one before completing the task.</p>
             )}
-          </Row>
-          <Row label="Assignee">
-            <Person user={task.assignee} empty="Unassigned" />
-          </Row>
-          <Row label="Created by">
-            <Person user={task.creator} />
-          </Row>
-          <Row label="Created">
-            <span className="text-sm">{dateTime(task.created_at)}</span>
-          </Row>
-          <Row label="Updated">
-            <span className="text-sm">{dateTime(task.updated_at)}</span>
-          </Row>
-          {task.completed_at && (
-            <Row label="Completed">
-              <span className="text-sm">{dateTime(task.completed_at)}</span>
-            </Row>
+          </section>
+
+          <Attachments task={task} />
+
+          {(cannotEdit || !task.permissions.delete) && (
+            <p className="mt-8 border-t border-line pt-4 text-sm text-muted">
+              {cannotEdit && 'Only the creator or the assignee can edit this task. '}
+              {!task.permissions.delete && deleteHint}
+            </p>
           )}
-        </dl>
+        </div>
+        <aside className="rounded-xl border border-line bg-surface px-4 py-2 shadow-xs lg:sticky lg:top-6">
+          <h2 className="sr-only">Details</h2>
+          <dl className="divide-y divide-line">
+            <Row label="Status" icon={CircleDot}>
+              <StatusSelect task={task} />
+            </Row>
+            <Row label="Priority" icon={Signal}>
+              <PriorityTag priority={task.priority} />
+            </Row>
+            <Row label="Due date" icon={CalendarDays}>
+              {task.due_date ? (
+                <span className="flex flex-wrap items-center gap-2">
+                  {longDate(`${task.due_date}T00:00`)}
+                  {task.is_overdue && <DueDate value={task.due_date} overdue />}
+                </span>
+              ) : (
+                <span className="text-muted">No due date</span>
+              )}
+            </Row>
+            <Row label="Assignee" icon={UserRound}>
+              <Person user={task.assignee} empty="Unassigned" />
+            </Row>
+            <Row label="Created by" icon={UserRoundPen}>
+              <Person user={task.creator} />
+            </Row>
+            <Row label="Created" icon={Clock}>
+              <span>{dateTime(task.created_at)}</span>
+            </Row>
+            <Row label="Updated" icon={History}>
+              <span>{dateTime(task.updated_at)}</span>
+            </Row>
+            {task.completed_at && (
+              <Row label="Completed" icon={CircleCheckBig}>
+                <span>{dateTime(task.completed_at)}</span>
+              </Row>
+            )}
+          </dl>
+        </aside>
       </div>
-
-      <section className="mt-6">
-        <h2 className="mb-2 font-semibold">Description</h2>
-        {task.description ? (
-          <p className="whitespace-pre-wrap">{task.description}</p>
-        ) : (
-          <p className="text-muted">No description yet. Add one before completing the task.</p>
-        )}
-      </section>
-
-      <Attachments task={task} />
-
-      {(cannotEdit || !task.permissions.delete) && (
-        <p className="mt-8 border-t border-line pt-4 text-sm text-muted">
-          {cannotEdit && 'Only the creator or the assignee can edit this task. '}
-          {!task.permissions.delete && deleteHint}
-        </p>
-      )}
 
       <Modal open={dialog === 'edit'} onClose={() => setDialog(null)} title="Edit task">
         {project.data ? (

@@ -1,7 +1,7 @@
 import { toast } from 'sonner'
 import { useUpdateTask } from '../hooks/useTaskMutations'
 import { STATUSES } from '../utils/format'
-import { StatusBadge } from './Badges'
+import { StatusBadge, StatusIcon } from './Badges'
 
 export function StatusSelect({ task, className = '' }) {
   const update = useUpdateTask()
@@ -17,13 +17,14 @@ export function StatusSelect({ task, className = '' }) {
     )
 
   return (
-    <label className={`inline-flex items-center ${className}`}>
+    <label className={`relative inline-flex items-center ${className}`}>
       <span className="sr-only">Status of {task.title}</span>
+      <StatusIcon status={task.status} className="pointer-events-none absolute left-2.5 size-3.5" />
       <select
         value={task.status}
         disabled={update.isPending}
         onChange={(e) => change(e.target.value)}
-        className="rounded-md border border-line-strong bg-surface py-1 pr-7 pl-2 text-sm disabled:opacity-60"
+        className="h-8 rounded-lg border border-line bg-surface pr-7 pl-7 text-[13px] shadow-xs disabled:opacity-60"
       >
         {STATUSES.map((s) => (
           <option key={s.value} value={s.value}>

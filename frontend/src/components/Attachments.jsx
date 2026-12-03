@@ -77,7 +77,7 @@ export function Attachments({ task }) {
   return (
     <section className="mt-8">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="font-semibold">
+        <h2 className="text-[13px] font-semibold text-muted">
           Attachments
           {files.length > 0 && (
             <span className="ml-2 font-mono text-sm font-normal text-muted">{files.length}</span>
@@ -111,7 +111,7 @@ export function Attachments({ task }) {
         </p>
       )}
       {files.length > 0 && (
-        <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
+        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface shadow-xs">
           {files.map((file) => (
             <li key={file.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5">
               <button

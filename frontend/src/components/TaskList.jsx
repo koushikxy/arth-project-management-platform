@@ -4,7 +4,8 @@ import { Link } from 'react-router'
 import { errorMessage } from '../api/client'
 import { tasksApi } from '../api/endpoints'
 import { useTaskListParams } from '../hooks/useTaskListParams'
-import { DueDate, PriorityTag } from './Badges'
+import { projectColor } from '../utils/format'
+import { DueDate, PriorityTag, StatusIcon } from './Badges'
 import { Pagination } from './Pagination'
 import { StatusSelect } from './StatusSelect'
 import { TaskFilters } from './TaskFilters'
@@ -59,29 +60,44 @@ export function TaskList({ scope, showProject = false, emptyText, emptyAction })
         )
       ) : (
         <ul
-          className={`divide-y divide-line rounded-lg border border-line bg-surface ${query.isFetching ? 'opacity-70' : ''}`}
+          className={`divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface shadow-xs ${query.isFetching ? 'opacity-70' : ''}`}
         >
           {tasks.map((t) => (
-            <li key={t.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-              <div className="min-w-0 flex-1 basis-56">
-                <Link
-                  to={`/tasks/${t.id}`}
-                  className="inline-block py-0.5 font-medium [overflow-wrap:anywhere] hover:underline"
-                >
-                  {t.title}
-                </Link>
-                <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-                  {showProject && <span>{t.project_name}</span>}
-                  <PriorityTag priority={t.priority} />
-                  <DueDate value={t.due_date} overdue={t.is_overdue} />
+            <li
+              key={t.id}
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 hover:bg-zinc-50"
+            >
+              <div className="flex min-w-0 flex-1 basis-64 items-start gap-2.5">
+                <StatusIcon status={t.status} className="mt-1 size-3.5" />
+                <div className="min-w-0">
+                  <Link
+                    to={`/tasks/${t.id}`}
+                    className="inline-block font-medium [overflow-wrap:anywhere] hover:underline"
+                  >
+                    {t.title}
+                  </Link>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                    <span className="font-mono">#{t.id}</span>
+                    {showProject && (
+                      <span className="inline-flex h-5 items-center gap-1.5 rounded-md border border-line px-1.5">
+                        <span
+                          className={`size-2 rounded-[2px] ${projectColor(t.project_id)}`}
+                          aria-hidden
+                        />
+                        {t.project_name}
+                      </span>
+                    )}
+                    <PriorityTag priority={t.priority} />
+                    <DueDate value={t.due_date} overdue={t.is_overdue} />
+                  </div>
                 </div>
               </div>
               <StatusSelect task={t} />
-              <span className="flex w-36 items-center gap-2 text-sm text-muted">
+              <span className="flex w-36 items-center gap-2 text-[13px] text-muted">
                 {t.assignee ? (
                   <>
-                    <Avatar user={t.assignee} />
-                    <span className="truncate">{t.assignee.name}</span>
+                    <Avatar user={t.assignee} size="size-6" />
+                    <span className="truncate text-ink">{t.assignee.name}</span>
                   </>
                 ) : (
                   'Unassigned'

@@ -52,7 +52,7 @@ export default function Login() {
       }
     >
       {location.state?.registered && (
-        <p role="status" className="mb-5 rounded-md bg-accent-soft px-3 py-2 text-sm text-accent">
+        <p role="status" className="mb-5 rounded-lg bg-accent-soft px-3 py-2 text-sm text-accent">
           Account created. Log in to continue.
         </p>
       )}

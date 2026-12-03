@@ -1,14 +1,27 @@
 export const STATUSES = [
-  { value: 'todo', label: 'Todo', color: 'bg-todo' },
-  { value: 'in_progress', label: 'In progress', color: 'bg-progress' },
-  { value: 'completed', label: 'Completed', color: 'bg-done' },
+  { value: 'todo', label: 'Todo' },
+  { value: 'in_progress', label: 'In progress' },
+  { value: 'completed', label: 'Completed' },
 ]
 
 export const PRIORITIES = [
-  { value: 'high', label: 'High', color: 'text-danger' },
-  { value: 'medium', label: 'Medium', color: 'text-progress' },
-  { value: 'low', label: 'Low', color: 'text-muted' },
+  { value: 'high', label: 'High', color: 'text-high' },
+  { value: 'medium', label: 'Medium', color: 'text-medium' },
+  { value: 'low', label: 'Low', color: 'text-low' },
 ]
+
+const PROJECT_COLORS = [
+  'bg-indigo-500',
+  'bg-amber-500',
+  'bg-emerald-500',
+  'bg-sky-500',
+  'bg-rose-500',
+  'bg-violet-500',
+  'bg-teal-500',
+  'bg-orange-500',
+]
+
+export const projectColor = (id) => PROJECT_COLORS[Number(id) % PROJECT_COLORS.length]
 
 export const statusOf = (value) => STATUSES.find((s) => s.value === value) ?? STATUSES[0]
 export const priorityOf = (value) => PRIORITIES.find((p) => p.value === value) ?? PRIORITIES[1]

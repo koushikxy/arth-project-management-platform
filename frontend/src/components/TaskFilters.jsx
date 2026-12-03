@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react'
 import { PRIORITIES, STATUSES } from '../utils/format'
 
 const SORTS = [
@@ -8,7 +9,8 @@ const SORTS = [
   { value: '-updated_at', label: 'Recently updated' },
 ]
 
-const control = 'rounded-md border border-line-strong bg-surface px-3 py-2 text-sm'
+const control =
+  'h-9 rounded-lg border border-line bg-surface px-3 text-[13px] text-ink shadow-xs focus:border-accent'
 
 function Select({ label, value, onChange, options, allLabel }) {
   return (
@@ -32,13 +34,19 @@ export function TaskFilters({ list }) {
     <div className="mb-4 flex flex-wrap items-end gap-3">
       <label className="flex min-w-48 flex-1 flex-col gap-1 text-xs font-medium text-muted sm:max-w-xs">
         Search
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Title or description"
-          className={`${control} text-[15px] text-ink`}
-        />
+        <span className="relative">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-zinc-400"
+            aria-hidden
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Title or description"
+            className={`${control} w-full pl-8 text-[15px] sm:text-[13px]`}
+          />
+        </span>
       </label>
       <Select
         label="Status"
@@ -64,7 +72,7 @@ export function TaskFilters({ list }) {
         <button
           type="button"
           onClick={clear}
-          className="rounded-md px-2 py-2 text-sm text-accent hover:underline"
+          className="h-9 rounded-lg px-2 text-[13px] font-medium text-accent hover:underline"
         >
           Clear filters
         </button>

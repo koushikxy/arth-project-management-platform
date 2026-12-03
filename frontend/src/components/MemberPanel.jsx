@@ -83,7 +83,7 @@ export function MemberPanel({ project }) {
           <AddMember projectId={project.id} onAdded={refresh} />
         </div>
       )}
-      <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
+      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface shadow-xs">
         {project.members.map((m) => (
           <li key={m.user.id} className="flex items-center gap-3 px-4 py-3">
             <Avatar user={m.user} size="size-8" />
@@ -91,7 +91,7 @@ export function MemberPanel({ project }) {
               <p className="truncate font-medium">
                 {m.user.name}
                 {m.is_owner && (
-                  <span className="ml-2 rounded bg-subtle px-1.5 py-0.5 text-xs text-muted">
+                  <span className="ml-2 rounded-md bg-accent-soft px-1.5 py-0.5 text-xs font-medium text-accent">
                     Owner
                   </span>
                 )}

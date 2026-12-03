@@ -23,7 +23,7 @@ export function Modal({ open, onClose, title, children, width = 'max-w-lg' }) {
       }}
       onClick={(e) => e.target === ref.current && onClose()}
       aria-labelledby="modal-title"
-      className={`m-auto w-[calc(100%-2rem)] ${width} rounded-xl border border-line bg-surface p-0 text-ink shadow-xl backdrop:bg-stone-900/40`}
+      className={`m-auto w-[calc(100%-2rem)] ${width} rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-zinc-950/40 backdrop:backdrop-blur-[2px]`}
     >
       {open && (
         <div className="p-5 sm:p-6">
@@ -34,7 +34,7 @@ export function Modal({ open, onClose, title, children, width = 'max-w-lg' }) {
             <button
               type="button"
               onClick={onClose}
-              className="-m-1.5 rounded p-1.5 text-muted hover:bg-subtle hover:text-ink"
+              className="-m-1.5 rounded-lg p-1.5 text-muted hover:bg-subtle hover:text-ink"
               aria-label="Close"
             >
               <svg viewBox="0 0 20 20" className="size-5" aria-hidden>
